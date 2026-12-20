@@ -7,10 +7,12 @@ import {
   Home,
   LayoutGrid,
   MessageCircle,
+  Moon,
   Search,
   Shield,
   ShieldCheck,
   Star,
+  Sun,
   Truck,
   Wrench,
   X,
@@ -23,7 +25,6 @@ import {
   BagItem,
   CATEGORIES,
   CategoryId,
-  formatARS,
   MARCA_HERRERIA,
   Product,
   PRODUCTS,
@@ -31,10 +32,10 @@ import {
 } from './data/herreriaData';
 
 export default function App() {
+  const [dark, setDark] = useState(false);
   const [activeCat, setActiveCat] = useState<CategoryId>('todo');
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
-  const [sortBy, setSortBy] = useState<'destacados' | 'menor' | 'mayor'>('destacados');
 
   const [wishlist, setWishlist] = useState<string[]>(['porton-corredizo-ciego']);
   const [bag, setBag] = useState<BagItem[]>([]);
@@ -47,6 +48,31 @@ export default function App() {
   const catalogRef = useRef<HTMLElement | null>(null);
   const mobileSearchRef = useRef<HTMLInputElement | null>(null);
   const base = import.meta.env.BASE_URL;
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('herreria.tema');
+      if (saved === 'dark') {
+        setDark(true);
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch {
+      // Sin acceso a localStorage.
+    }
+  }, []);
+
+  const toggleDark = () => {
+    setDark((prev) => {
+      const next = !prev;
+      document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
+      try {
+        localStorage.setItem('herreria.tema', next ? 'dark' : 'light');
+      } catch {
+        // Sin acceso a localStorage.
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     const anyOverlay = bagOpen || Boolean(quickViewProduct) || mobileCatsOpen;
@@ -63,7 +89,7 @@ export default function App() {
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const list = PRODUCTS.filter((p) => {
+    return PRODUCTS.filter((p) => {
       if (onlyFavorites && !wishlist.includes(p.id)) return false;
       if (activeCat !== 'todo' && !p.tags.includes(activeCat)) return false;
       if (
@@ -76,15 +102,7 @@ export default function App() {
       }
       return true;
     });
-
-    if (sortBy === 'menor') {
-      return [...list].sort((a, b) => a.price - b.price);
-    }
-    if (sortBy === 'mayor') {
-      return [...list].sort((a, b) => b.price - a.price);
-    }
-    return list;
-  }, [activeCat, searchQuery, onlyFavorites, wishlist, sortBy]);
+  }, [activeCat, searchQuery, onlyFavorites, wishlist]);
 
   const toggleWishlist = (id: string) => {
     setWishlist((prev) =>
@@ -136,7 +154,7 @@ export default function App() {
   };
 
   return (
-    <div id="top" className="relative min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+    <div id="top" className="relative min-h-screen bg-[var(--bg)] text-[var(--text)]">
       {/* Barra superior (solo PC; en móvil abre directo en el banner) */}
       <div className="relative z-40 hidden bg-[#0F172A] px-3.5 py-2 text-xs text-white md:block">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
@@ -151,14 +169,14 @@ export default function App() {
       </div>
 
       {/* Header principal (solo PC) */}
-      <header className="sticky top-0 z-40 hidden border-b border-slate-200/90 bg-white/95 backdrop-blur-md md:block">
+      <header className="sticky top-0 z-40 hidden border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-md md:block">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3">
           <a href="#top" className="flex shrink-0 items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1E3A8A] shadow-xs">
               <Shield className="h-5 w-5 text-[#FACC15]" />
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">
+              <span className="text-xl font-extrabold tracking-tight text-[var(--text)] sm:text-2xl">
                 {MARCA_HERRERIA.nombre}
               </span>
               <span className="rounded-md bg-[#FEF9C3] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#854D0E] uppercase">
@@ -169,20 +187,20 @@ export default function App() {
 
           {/* Buscador desktop */}
           <div className="relative max-w-sm flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar portón corredizo, levadizo, reja..."
-              className="w-full rounded-full border border-slate-200 bg-[#F8FAFC] py-2 pr-8 pl-10 text-xs font-medium text-[#0F172A] outline-none transition focus:border-[#1E3A8A] focus:bg-white"
+              className="w-full rounded-full border border-[var(--border)] bg-[var(--bg)] py-2 pr-8 pl-10 text-xs font-medium text-[var(--text)] outline-none transition focus:border-[#1E3A8A]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Limpiar búsqueda"
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--text)]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -192,6 +210,15 @@ export default function App() {
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
+              onClick={toggleDark}
+              aria-label={dark ? 'Cambiar a modo claro' : 'Cambiar a modo nocturno'}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] transition hover:border-[#FACC15]"
+            >
+              {dark ? <Sun className="h-4 w-4 text-[#FACC15]" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
               onClick={() => {
                 setOnlyFavorites((v) => !v);
                 scrollToCatalog();
@@ -199,11 +226,11 @@ export default function App() {
               aria-label="Ver favoritos"
               className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition ${
                 onlyFavorites
-                  ? 'border-[#1E3A8A] bg-[#EFF6FF] text-[#1E3A8A]'
-                  : 'border-slate-200 bg-white text-[#0F172A] hover:border-slate-300'
+                  ? 'border-[#FACC15] bg-[#1E3A8A] text-[#FACC15]'
+                  : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[#FACC15]'
               }`}
             >
-              <Heart className={`h-4 w-4 ${onlyFavorites ? 'fill-[#1E3A8A]' : ''}`} />
+              <Heart className={`h-4 w-4 ${onlyFavorites ? 'fill-[#FACC15]' : ''}`} />
             </button>
 
             <button
@@ -222,7 +249,7 @@ export default function App() {
       </header>
 
       {/* HERO PERFIL MÓVIL */}
-      <HeroPerfilMovil />
+      <HeroPerfilMovil dark={dark} onToggleDark={toggleDark} />
 
       {/* HERO PRINCIPAL (PC) */}
       <section className="hidden px-6 pt-7 pb-10 md:block">
@@ -248,7 +275,7 @@ export default function App() {
                   onClick={scrollToCatalog}
                   className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-xl bg-[#FACC15] px-6 py-3 text-sm font-extrabold text-[#0F172A] shadow-lg transition hover:bg-[#EAB308]"
                 >
-                  Ver Catálogo
+                  Elegir Estilo
                 </button>
                 <a
                   href={`https://wa.me/${WHATSAPP_NUMBER}`}
@@ -284,35 +311,20 @@ export default function App() {
         </div>
       </section>
 
-      {/* CATÁLOGO INTERACTIVO (2 columnas en móvil, 3 en PC) */}
+      {/* CATÁLOGO DE ESTILOS (2 columnas en móvil, 3 en PC) */}
       <section ref={catalogRef} id="catalogo" className="mx-auto max-w-6xl px-3.5 pt-4 pb-12 sm:px-6 md:pt-0">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="font-editorial text-2xl text-[#0F172A] sm:text-3xl">
-              {onlyFavorites ? 'Tus Trabajos Guardados' : 'Catálogo de Portones y Rejas'}
-            </h2>
-            <p className="text-xs text-slate-500">
-              Tocá cualquier modelo para ver detalles, sumar medidas y pedir presupuesto por WhatsApp
-            </p>
-          </div>
-
-          <div className="hidden items-center gap-2 md:flex">
-            <span className="text-xs font-semibold text-slate-500">Ordenar:</span>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as 'destacados' | 'menor' | 'mayor')}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#0F172A] outline-none focus:border-[#1E3A8A]"
-            >
-              <option value="destacados">Más pedidos</option>
-              <option value="menor">Menor precio ref.</option>
-              <option value="mayor">Mayor precio ref.</option>
-            </select>
-          </div>
+        <div>
+          <h2 className="font-editorial text-2xl text-[var(--text)] sm:text-3xl">
+            {onlyFavorites ? 'Tus Estilos Guardados' : 'Catálogo de Portones y Rejas'}
+          </h2>
+          <p className="text-xs text-[var(--muted)]">
+            Elegí el estilo que más te guste; el presupuesto se arma según tus medidas y material
+          </p>
         </div>
 
         {/* BARRA MÓVIL: lupa + filtros + categorías deslizantes con el dedo */}
         <div className="mt-3 md:hidden">
-          <div className="flex items-center border-b border-slate-200">
+          <div className="flex items-center border-b border-[var(--border)]">
             <div className="flex shrink-0 items-center gap-1 pr-2">
               <button
                 type="button"
@@ -325,7 +337,7 @@ export default function App() {
                 }}
                 aria-label="Buscar trabajo"
                 className={`flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${
-                  mobileSearchOpen || searchQuery ? 'text-[#1E3A8A]' : 'text-[#0F172A]'
+                  mobileSearchOpen || searchQuery ? 'text-[#FACC15]' : 'text-[var(--text)]'
                 }`}
               >
                 <Search className="h-[19px] w-[19px]" />
@@ -335,7 +347,7 @@ export default function App() {
                 type="button"
                 onClick={() => setMobileCatsOpen(true)}
                 aria-label="Ver todas las categorías"
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-[#0F172A]"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--text)]"
               >
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <line x1="4" x2="20" y1="6" y2="6" />
@@ -361,8 +373,10 @@ export default function App() {
                     }}
                     className={`shrink-0 border-b-2 py-2.5 text-xs font-extrabold tracking-wider uppercase transition-colors ${
                       active
-                        ? 'border-[#1E3A8A] text-[#1E3A8A]'
-                        : 'border-transparent text-slate-500 hover:text-[#0F172A]'
+                        ? dark
+                          ? 'border-[#FACC15] text-[#FACC15]'
+                          : 'border-[#1E3A8A] text-[#1E3A8A]'
+                        : 'border-transparent text-[var(--muted)] hover:text-[var(--text)]'
                     }`}
                   >
                     {cat.label}
@@ -374,21 +388,21 @@ export default function App() {
 
           {(mobileSearchOpen || searchQuery.length > 0) && (
             <div className="relative mt-3">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
               <input
                 ref={mobileSearchRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar portón, reja, puerta..."
-                className="h-10 w-full rounded-xl border border-slate-200 bg-white pr-9 pl-10 text-sm text-[#0F172A] placeholder:text-slate-400 outline-none focus:border-[#1E3A8A]"
+                className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--card)] pr-9 pl-10 text-sm text-[var(--text)] placeholder:text-[var(--muted)] outline-none focus:border-[#1E3A8A]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Borrar búsqueda"
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--muted)]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -424,7 +438,7 @@ export default function App() {
                 className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold transition ${
                   active
                     ? 'bg-[#1E3A8A] text-[#FACC15] shadow-xs'
-                    : 'border border-slate-200 bg-white text-[#0F172A] hover:border-[#1E3A8A]'
+                    : 'border border-[var(--border)] bg-[var(--card)] text-[var(--text)] hover:border-[#FACC15]'
                 }`}
               >
                 {cat.label}
@@ -435,11 +449,11 @@ export default function App() {
 
         {/* GRILLA 2 COLUMNAS MÓVIL, 3 PC */}
         {filteredProducts.length === 0 ? (
-          <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-10 text-center">
-            <p className="font-editorial text-2xl text-[#0F172A]">
+          <div className="mt-8 rounded-3xl border border-[var(--border)] bg-[var(--card)] p-10 text-center">
+            <p className="font-editorial text-2xl text-[var(--text)]">
               No encontramos trabajos con ese filtro
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[var(--muted)]">
               Probá limpiando la búsqueda o volviendo a ver todo el catálogo.
             </p>
             <button
@@ -451,7 +465,7 @@ export default function App() {
               }}
               className="mt-4 inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#1E3A8A] px-5 py-2 text-xs font-extrabold text-[#FACC15]"
             >
-              Ver todos los trabajos
+              Ver todos los estilos
             </button>
           </div>
         ) : (
@@ -463,9 +477,9 @@ export default function App() {
               return (
                 <article
                   key={product.id}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs transition hover:border-[#1E3A8A]/40 hover:shadow-md sm:rounded-3xl"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-2xs transition hover:border-[#FACC15]/60 hover:shadow-md sm:rounded-3xl"
                 >
-                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100">
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--card-alt)]">
                     <button
                       type="button"
                       onClick={() => setQuickViewProduct(product)}
@@ -510,10 +524,10 @@ export default function App() {
                   <div className="flex flex-1 flex-col justify-between p-3 sm:p-4">
                     <div>
                       <div className="flex items-center justify-between gap-1">
-                        <span className="truncate text-[10px] font-bold tracking-wide text-[#1E3A8A] uppercase">
+                        <span className="truncate text-[10px] font-bold tracking-wide text-[#FACC15] uppercase">
                           {product.specLabel}
                         </span>
-                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-slate-600">
+                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-[var(--muted)]">
                           <Star className="h-3 w-3 fill-[#FACC15] text-[#EAB308]" />
                           {product.rating}
                         </span>
@@ -524,24 +538,17 @@ export default function App() {
                         onClick={() => setQuickViewProduct(product)}
                         className="mt-1.5 block text-left"
                       >
-                        <h3 className="line-clamp-2 min-h-[2.1rem] text-xs leading-snug font-extrabold text-[#0F172A] group-hover:text-[#1E3A8A] sm:min-h-0 sm:text-base">
+                        <h3 className="line-clamp-2 min-h-[2.1rem] text-xs leading-snug font-extrabold text-[var(--text)] group-hover:text-[#FACC15] sm:min-h-0 sm:text-base">
                           {product.name}
                         </h3>
-                        <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500 sm:text-xs">
+                        <p className="mt-0.5 line-clamp-1 text-[11px] text-[var(--muted)] sm:text-xs">
                           {product.subtitle}
                         </p>
                       </button>
 
-                      <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
-                        <span className="text-sm font-extrabold text-[#0F172A] sm:text-lg">
-                          {formatARS(product.price)}
-                        </span>
-                        {product.oldPrice && (
-                          <span className="text-[11px] font-medium text-slate-400 line-through sm:text-xs">
-                            {formatARS(product.oldPrice)}
-                          </span>
-                        )}
-                      </div>
+                      <p className="mt-2 text-[11px] font-bold text-[#FACC15]">
+                        A medida · Consultar presupuesto
+                      </p>
                     </div>
 
                     <button
@@ -556,12 +563,12 @@ export default function App() {
                       {isJustAdded ? (
                         <>
                           <Check className="h-3.5 w-3.5" />
-                          <span>¡Sumado!</span>
+                          <span>¡Elegido!</span>
                         </>
                       ) : (
                         <>
                           <ClipboardList className="h-3.5 w-3.5" />
-                          <span>Presupuestar</span>
+                          <span>Elegir estilo</span>
                         </>
                       )}
                     </button>
@@ -575,16 +582,16 @@ export default function App() {
 
       {/* BENEFICIOS / CONFIANZA */}
       <section className="mx-auto max-w-6xl px-3.5 pb-12 sm:px-6">
-        <div className="grid grid-cols-3 gap-2.5 rounded-3xl border border-slate-200 bg-white p-4 sm:gap-6 sm:p-7">
+        <div className="grid grid-cols-3 gap-2.5 rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4 sm:gap-6 sm:p-7">
           <div className="flex flex-col items-center text-center sm:flex-row sm:text-left sm:gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#1E3A8A]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#1E3A8A]/15 text-[#FACC15]">
               <Hammer className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="mt-2 text-xs font-extrabold text-[#0F172A] sm:mt-0 sm:text-sm">
+              <h3 className="mt-2 text-xs font-extrabold text-[var(--text)] sm:mt-0 sm:text-sm">
                 Hierro estructural
               </h3>
-              <p className="hidden text-xs text-slate-500 sm:block">
+              <p className="hidden text-xs text-[var(--muted)] sm:block">
                 Materiales reforzados y antióxido
               </p>
             </div>
@@ -595,24 +602,24 @@ export default function App() {
               <Truck className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="mt-2 text-xs font-extrabold text-[#0F172A] sm:mt-0 sm:text-sm">
+              <h3 className="mt-2 text-xs font-extrabold text-[var(--text)] sm:mt-0 sm:text-sm">
                 Envío y colocación
               </h3>
-              <p className="hidden text-xs text-slate-500 sm:block">
+              <p className="hidden text-xs text-[var(--muted)] sm:block">
                 Llevamos e instalamos en domicilio
               </p>
             </div>
           </div>
 
           <div className="flex flex-col items-center text-center sm:flex-row sm:text-left sm:gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#1E3A8A]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#1E3A8A]/15 text-[#FACC15]">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="mt-2 text-xs font-extrabold text-[#0F172A] sm:mt-0 sm:text-sm">
+              <h3 className="mt-2 text-xs font-extrabold text-[var(--text)] sm:mt-0 sm:text-sm">
                 Trato directo
               </h3>
-              <p className="hidden text-xs text-slate-500 sm:block">
+              <p className="hidden text-xs text-[var(--muted)] sm:block">
                 Presupuestos sin cargo por WhatsApp
               </p>
             </div>
@@ -621,18 +628,18 @@ export default function App() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white pt-8 pb-24 md:pb-10">
+      <footer className="border-t border-[var(--border)] bg-[var(--card)] pt-8 pb-24 md:pb-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-left">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1E3A8A] text-[#FACC15]">
               <Shield className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-sm font-extrabold text-[#0F172A]">{MARCA_HERRERIA.nombre}</p>
-              <p className="text-[11px] text-slate-500">{MARCA_HERRERIA.tagline}</p>
+              <p className="text-sm font-extrabold text-[var(--text)]">{MARCA_HERRERIA.nombre}</p>
+              <p className="text-[11px] text-[var(--muted)]">{MARCA_HERRERIA.tagline}</p>
             </div>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[var(--muted)]">
             Demo web · {MARCA_HERRERIA.nombre} · Portones &amp; Rejas a medida
           </p>
         </div>
@@ -641,7 +648,7 @@ export default function App() {
       {/* BARRA INFERIOR FIJA EN MÓVIL */}
       <nav
         aria-label="Navegación rápida móvil"
-        className="fixed right-0 bottom-0 left-0 z-40 border-t border-slate-200 bg-white/95 px-2 py-1.5 backdrop-blur-md md:hidden"
+        className="fixed right-0 bottom-0 left-0 z-40 border-t border-[var(--border)] bg-[var(--card)]/95 px-2 py-1.5 backdrop-blur-md md:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
           <a
@@ -650,7 +657,7 @@ export default function App() {
               setOnlyFavorites(false);
               setActiveCat('todo');
             }}
-            className="flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-bold text-[#1E3A8A]"
+            className="flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-bold text-[#FACC15]"
           >
             <Home className="h-5 w-5" />
             <span className="mt-0.5">Inicio</span>
@@ -659,7 +666,7 @@ export default function App() {
           <button
             type="button"
             onClick={scrollToCatalog}
-            className="flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-bold text-slate-600 hover:text-[#1E3A8A]"
+            className="flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-bold text-[var(--muted)] hover:text-[var(--text)]"
           >
             <LayoutGrid className="h-5 w-5" />
             <span className="mt-0.5">Catálogo</span>
@@ -669,7 +676,7 @@ export default function App() {
             href={`https://wa.me/${WHATSAPP_NUMBER}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-bold text-slate-600 hover:text-[#1E3A8A]"
+            className="flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-bold text-[var(--muted)] hover:text-[var(--text)]"
           >
             <MessageCircle className="h-5 w-5" />
             <span className="mt-0.5">WhatsApp</span>
@@ -678,10 +685,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => setBagOpen(true)}
-            className="relative flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-bold text-[#0F172A]"
+            className="relative flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-bold text-[var(--text)]"
           >
             <div className="relative">
-              <ClipboardList className="h-5 w-5 text-[#1E3A8A]" />
+              <ClipboardList className="h-5 w-5 text-[#FACC15]" />
               {totalBagCount > 0 && (
                 <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FACC15] px-1 text-[10px] font-black text-[#0F172A]">
                   {totalBagCount}
@@ -703,16 +710,16 @@ export default function App() {
             role="dialog"
             aria-modal="true"
             aria-label="Categorías"
-            className="w-full rounded-t-3xl bg-white p-5 text-[#0F172A] shadow-2xl"
+            className="w-full rounded-t-3xl border-t border-[var(--border)] bg-[var(--card)] p-5 text-[var(--text)] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-3">
+            <div className="mb-3 flex items-center justify-between border-b border-[var(--border)] pb-3">
               <h3 className="text-sm font-black tracking-wider uppercase">Categorías</h3>
               <button
                 type="button"
                 onClick={() => setMobileCatsOpen(false)}
                 aria-label="Cerrar categorías"
-                className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0F172A] text-[#FACC15]"
+                className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1E3A8A] text-[#FACC15]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -730,7 +737,9 @@ export default function App() {
                       setMobileCatsOpen(false);
                     }}
                     className={`rounded-xl px-3.5 py-2.5 text-left text-xs font-bold tracking-wider uppercase ${
-                      active ? 'bg-[#1E3A8A] text-[#FACC15]' : 'bg-[#F8FAFC] text-[#0F172A]'
+                      active
+                        ? 'bg-[#1E3A8A] text-[#FACC15]'
+                        : 'bg-[var(--bg)] text-[var(--text)]'
                     }`}
                   >
                     {cat.label}

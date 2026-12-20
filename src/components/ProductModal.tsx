@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Check, ClipboardList, Heart, Star, Truck, X } from 'lucide-react';
-import { formatARS, Product } from '../data/herreriaData';
+import { Product } from '../data/herreriaData';
 import { HerreriaPlaceholder } from './HerreriaPlaceholder';
 
 interface ProductModalProps {
@@ -49,11 +49,11 @@ export const ProductModal: React.FC<ProductModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-[var(--border)] bg-[var(--card)] text-[var(--text)] shadow-2xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="grid sm:grid-cols-12">
-          <div className="relative h-52 bg-slate-100 sm:col-span-5 sm:h-auto sm:min-h-[320px]">
+          <div className="relative h-52 bg-[var(--card-alt)] sm:col-span-5 sm:h-auto sm:min-h-[320px]">
             {product.image ? (
               <img
                 src={`${base}${product.image}`}
@@ -83,11 +83,11 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             <div>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1E3A8A]">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#FACC15]">
                     <Star className="h-3.5 w-3.5 fill-[#FACC15] text-[#EAB308]" />
                     {product.rating} · {product.specLabel}
                   </span>
-                  <h3 className="mt-1 font-editorial text-2xl leading-snug text-[#0F172A]">
+                  <h3 className="mt-1 font-editorial text-2xl leading-snug text-[var(--text)]">
                     {product.name}
                   </h3>
                 </div>
@@ -95,25 +95,17 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Cerrar detalle"
-                  className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 sm:flex"
+                  className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--card-alt)] text-[var(--muted)] hover:text-[var(--text)] sm:flex"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="mt-2.5 flex items-baseline gap-2.5">
-                <span className="text-2xl font-extrabold text-[#0F172A]">
-                  {formatARS(product.price)}
-                </span>
-                {product.oldPrice && (
-                  <span className="text-sm font-medium text-slate-400 line-through">
-                    {formatARS(product.oldPrice)}
-                  </span>
-                )}
-                <span className="text-[11px] font-medium text-slate-500">ref.</span>
-              </div>
+              <p className="mt-2 inline-block rounded-lg bg-[#1E3A8A]/15 px-2.5 py-1 text-xs font-bold text-[#FACC15]">
+                Presupuesto según medidas y material
+              </p>
 
-              <p className="mt-3 text-xs leading-relaxed text-slate-600">
+              <p className="mt-3 text-xs leading-relaxed text-[var(--muted)]">
                 {product.description}
               </p>
 
@@ -121,9 +113,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               <div className="mt-4">
                 <label
                   htmlFor="medidas-trabajo"
-                  className="block text-xs font-bold text-[#0F172A]"
+                  className="block text-xs font-bold text-[var(--text)]"
                 >
-                  Medidas aproximadas (opcional)
+                  Medidas aproximadas / notas (opcional)
                 </label>
                 <input
                   id="medidas-trabajo"
@@ -131,28 +123,28 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   value={medidas}
                   onChange={(e) => setMedidas(e.target.value)}
                   placeholder="Ej: 3.00 m ancho x 2.10 m alto"
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-xs text-[#0F172A] placeholder:text-slate-400 outline-none focus:border-[#1E3A8A]"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-xs text-[var(--text)] placeholder:text-[var(--muted)] outline-none focus:border-[#1E3A8A]"
                 />
               </div>
 
-              <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-[#1E3A8A]">
-                <Truck className="h-3.5 w-3.5" />
-                Fabricación a medida · Presupuesto sin cargo
+              <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-[var(--muted)]">
+                <Truck className="h-3.5 w-3.5 text-[#FACC15]" />
+                Fabricación a medida · Cotización sin cargo por WhatsApp
               </p>
             </div>
 
-            <div className="sticky bottom-0 mt-5 flex items-center gap-2.5 border-t border-slate-100 bg-white pt-3">
+            <div className="sticky bottom-0 mt-5 flex items-center gap-2.5 border-t border-[var(--border)] bg-[var(--card)] pt-3">
               <button
                 type="button"
                 onClick={() => onToggleWish(product.id)}
                 aria-label="Guardar en favoritos"
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${
                   wished
-                    ? 'border-[#1E3A8A] bg-[#EFF6FF] text-[#1E3A8A]'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                    ? 'border-[#FACC15] bg-[#1E3A8A] text-[#FACC15]'
+                    : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[#FACC15]'
                 }`}
               >
-                <Heart className={`h-5 w-5 ${wished ? 'fill-[#1E3A8A]' : ''}`} />
+                <Heart className={`h-5 w-5 ${wished ? 'fill-[#FACC15]' : ''}`} />
               </button>
 
               <button
@@ -167,12 +159,12 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 {added ? (
                   <>
                     <Check className="h-4 w-4" />
-                    ¡Agregado al presupuesto!
+                    ¡Estilo elegido!
                   </>
                 ) : (
                   <>
                     <ClipboardList className="h-4 w-4" />
-                    Sumar al Presupuesto
+                    Elegir este estilo
                   </>
                 )}
               </button>

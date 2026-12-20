@@ -12,8 +12,6 @@ export interface Product {
   subtitle: string;
   category: Exclude<CategoryId, 'todo'>;
   tags: CategoryId[];
-  price: number;
-  oldPrice?: number;
   badge?: string;
   badgeTone?: 'blue' | 'yellow' | 'dark';
   image?: string;
@@ -59,8 +57,6 @@ export const PRODUCTS: Product[] = [
     subtitle: 'Chapa calibre 18 + guía y rodamientos',
     category: 'corredizos',
     tags: ['todo', 'corredizos'],
-    price: 680000,
-    oldPrice: 760000,
     badge: 'MÁS PEDIDO',
     badgeTone: 'yellow',
     specLabel: 'A medida · Apto motor',
@@ -74,7 +70,6 @@ export const PRODUCTS: Product[] = [
     subtitle: 'Tubos horizontales + puerta peatonal',
     category: 'corredizos',
     tags: ['todo', 'corredizos', 'puertas'],
-    price: 740000,
     badge: 'MODERNO',
     badgeTone: 'blue',
     specLabel: 'A medida · Con puerta',
@@ -88,8 +83,6 @@ export const PRODUCTS: Product[] = [
     subtitle: 'Sistema a contrapeso + marco pesado',
     category: 'levadizos',
     tags: ['todo', 'levadizos'],
-    price: 890000,
-    oldPrice: 980000,
     badge: 'AUTOMATIZABLE',
     badgeTone: 'yellow',
     specLabel: 'Instalación disponible',
@@ -103,10 +96,9 @@ export const PRODUCTS: Product[] = [
     subtitle: 'Caño estructural 40x20 + planchuela',
     category: 'rejas-frente',
     tags: ['todo', 'rejas-frente'],
-    price: 145000,
-    badge: 'POR METRO',
+    badge: 'A MEDIDA',
     badgeTone: 'blue',
-    specLabel: 'Precio ref. x metro lineal',
+    specLabel: 'Según frente y altura',
     description:
       'Reja perimetral de frente con líneas rectas modernas, soldadura reforzada y tratamiento antióxido. Se fabrica a la medida exacta de tu frente.',
     rating: '4.9',
@@ -117,7 +109,6 @@ export const PRODUCTS: Product[] = [
     subtitle: 'Hierro redondo 12mm / cuadrado + puntas',
     category: 'rejas-frente',
     tags: ['todo', 'rejas-frente'],
-    price: 158000,
     specLabel: 'Hierro macizo · Antióxido',
     description:
       'Reja tradicional de alta seguridad en hierro macizo, resistente a impactos y con terminación lista para amurar o atornillar.',
@@ -129,9 +120,7 @@ export const PRODUCTS: Product[] = [
     subtitle: 'Hierro macizo + marco perimetral',
     category: 'ventanas',
     tags: ['todo', 'ventanas'],
-    price: 95000,
-    oldPrice: 112000,
-    badge: 'OFERTA',
+    badge: 'DESTACADO',
     badgeTone: 'yellow',
     specLabel: 'Medida estándar o a pedido',
     description:
@@ -144,7 +133,6 @@ export const PRODUCTS: Product[] = [
     subtitle: 'Cerradura Acytra + pasadores y bisagras',
     category: 'puertas',
     tags: ['todo', 'puertas', 'rejas-frente'],
-    price: 235000,
     badge: 'SEGURIDAD',
     badgeTone: 'dark',
     specLabel: 'Lista para colocar',
@@ -158,14 +146,9 @@ export const PRODUCTS: Product[] = [
     subtitle: 'Chapa y reja combinada + cerrojos',
     category: 'puertas',
     tags: ['todo', 'puertas', 'corredizos'],
-    price: 590000,
     specLabel: 'A medida · Con cerrojos',
     description:
       'Portón batiente de dos hojas con parte inferior ciega y superior en reja, ideal para entradas amplias de viviendas o quintas.',
     rating: '4.8',
   },
 ];
-
-export function formatARS(amount: number): string {
-  return `$${Math.round(amount).toLocaleString('es-AR')}`;
-}

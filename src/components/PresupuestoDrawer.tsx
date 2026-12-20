@@ -1,11 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { ClipboardList, MessageCircle, Minus, Plus, Trash2, X } from 'lucide-react';
-import {
-  BagItem,
-  formatARS,
-  MARCA_HERRERIA,
-  WHATSAPP_NUMBER,
-} from '../data/herreriaData';
+import { BagItem, MARCA_HERRERIA, WHATSAPP_NUMBER } from '../data/herreriaData';
 import { HerreriaPlaceholder } from './HerreriaPlaceholder';
 
 interface PresupuestoDrawerProps {
@@ -30,14 +25,10 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
   const [entrega, setEntrega] = useState('Con colocación a domicilio');
   const [errorNombre, setErrorNombre] = useState(false);
 
-  const subtotal = useMemo(
-    () => items.reduce((sum, item) => sum + item.product.price * item.quantity, 0),
-    [items],
-  );
-
   if (!open) return null;
 
   const base = import.meta.env.BASE_URL;
+  const totalModelos = items.reduce((sum, i) => sum + i.quantity, 0);
 
   const enviarWhatsApp = () => {
     if (!nombre.trim()) {
@@ -49,22 +40,20 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
       .map(
         (item) =>
           `• ${item.quantity}x ${item.product.name}` +
-          (item.medidas ? ` (Medidas: ${item.medidas})` : '') +
-          ` — Ref: ${formatARS(item.product.price * item.quantity)}`,
+          (item.medidas ? ` (Medidas: ${item.medidas})` : ''),
       )
       .join('\n');
 
     const mensaje = [
-      `¡Hola *${MARCA_HERRERIA.nombre}*! Quiero pedir presupuesto por:`,
+      `¡Hola *${MARCA_HERRERIA.nombre}*! Me interesa cotizar estos estilos:`,
       '',
       detalle,
       '',
-      `Subtotal estimado: *${formatARS(subtotal)}*`,
       `Nombre: ${nombre.trim()}`,
       direccion.trim() ? `Dirección / Zona: ${direccion.trim()}` : '',
       `Modalidad: ${entrega}`,
       '',
-      '¡Quedo atento para coordinar!',
+      '¡Quedo atento para pasar medidas y material!',
     ]
       .filter(Boolean)
       .join('\n');
@@ -82,7 +71,7 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
+        className="flex h-full w-full max-w-md flex-col bg-[var(--card)] text-[var(--text)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -92,7 +81,7 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
             <div>
               <h2 className="text-base font-extrabold">Mi Presupuesto</h2>
               <p className="text-[11px] text-slate-300">
-                Consultá medidas finales y colocación por WhatsApp
+                El precio se cotiza según medidas y material
               </p>
             </div>
           </div>
@@ -110,21 +99,22 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center py-12 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#1E3A8A]">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#1E3A8A]/15 text-[#FACC15]">
                 <ClipboardList className="h-8 w-8" />
               </div>
-              <h3 className="mt-4 font-editorial text-2xl text-[#0F172A]">
-                Tu lista está vacía
+              <h3 className="mt-4 font-editorial text-2xl text-[var(--text)]">
+                Todavía no elegiste estilos
               </h3>
-              <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-slate-500">
-                Elegí portones, rejas o trabajos del catálogo y envianos todo armado por WhatsApp.
+              <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-[var(--muted)]">
+                Elegí los modelos de portones o rejas que te gustan para pedir presupuesto por
+                WhatsApp según tus medidas.
               </p>
               <button
                 type="button"
                 onClick={onClose}
                 className="mt-5 rounded-xl bg-[#1E3A8A] px-5 py-2.5 text-xs font-extrabold text-[#FACC15]"
               >
-                Ver catálogo
+                Ver estilos
               </button>
             </div>
           ) : (
@@ -133,9 +123,9 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
                 {items.map((item) => (
                   <div
                     key={item.key}
-                    className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-3"
+                    className="flex gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3"
                   >
-                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[var(--card-alt)]">
                       {item.product.image ? (
                         <img
                           src={`${base}${item.product.image}`}
@@ -150,10 +140,10 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
                     <div className="flex flex-1 flex-col justify-between">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h4 className="text-xs font-extrabold text-[#0F172A]">
+                          <h4 className="text-xs font-extrabold text-[var(--text)]">
                             {item.product.name}
                           </h4>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[11px] text-[var(--muted)]">
                             {item.medidas ? `Medidas: ${item.medidas}` : item.product.specLabel}
                           </p>
                         </div>
@@ -161,19 +151,19 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
                           type="button"
                           onClick={() => onRemove(item.key)}
                           aria-label={`Quitar ${item.product.name}`}
-                          className="text-slate-400 hover:text-red-600"
+                          className="text-[var(--muted)] hover:text-red-500"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
 
                       <div className="mt-2 flex items-center justify-between">
-                        <div className="inline-flex items-center rounded-lg border border-slate-200 bg-[#F8FAFC]">
+                        <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--card)]">
                           <button
                             type="button"
                             onClick={() => onUpdateQty(item.key, -1)}
                             aria-label="Restar"
-                            className="p-1.5 text-slate-600 hover:text-[#0F172A]"
+                            className="p-1.5 text-[var(--muted)] hover:text-[var(--text)]"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
@@ -184,14 +174,12 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
                             type="button"
                             onClick={() => onUpdateQty(item.key, 1)}
                             aria-label="Sumar"
-                            className="p-1.5 text-slate-600 hover:text-[#0F172A]"
+                            className="p-1.5 text-[var(--muted)] hover:text-[var(--text)]"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
                         </div>
-                        <span className="text-sm font-extrabold text-[#1E3A8A]">
-                          {formatARS(item.product.price * item.quantity)}
-                        </span>
+                        <span className="text-[11px] font-bold text-[#FACC15]">A cotizar</span>
                       </div>
                     </div>
                   </div>
@@ -200,18 +188,18 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
                 <button
                   type="button"
                   onClick={onClear}
-                  className="text-xs font-medium text-slate-500 underline hover:text-[#0F172A]"
+                  className="text-xs font-medium text-[var(--muted)] underline hover:text-[var(--text)]"
                 >
-                  Vaciar lista
+                  Vaciar selección
                 </button>
               </div>
 
               {/* Formulario de datos del cliente */}
-              <div className="space-y-3 border-t border-slate-200 pt-4">
+              <div className="space-y-3 border-t border-[var(--border)] pt-4">
                 <div>
                   <label
                     htmlFor="pres-nombre"
-                    className="block text-xs font-bold text-[#0F172A]"
+                    className="block text-xs font-bold text-[var(--text)]"
                   >
                     Tu nombre
                   </label>
@@ -224,15 +212,15 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
                       if (errorNombre) setErrorNombre(false);
                     }}
                     placeholder="Ej: Lucas Gómez"
-                    className={`mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none ${
+                    className={`mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm text-[var(--text)] outline-none ${
                       errorNombre
-                        ? 'border-red-500 bg-red-50'
-                        : 'border-slate-200 bg-[#F8FAFC] focus:border-[#1E3A8A]'
+                        ? 'border-red-500 bg-red-500/10'
+                        : 'border-[var(--border)] bg-[var(--bg)] focus:border-[#1E3A8A]'
                     }`}
                   />
                   {errorNombre && (
-                    <p className="mt-1 text-[11px] font-semibold text-red-600">
-                      Ingresá tu nombre para enviar el presupuesto.
+                    <p className="mt-1 text-[11px] font-semibold text-red-500">
+                      Ingresá tu nombre para enviar la consulta.
                     </p>
                   )}
                 </div>
@@ -240,7 +228,7 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
                 <div>
                   <label
                     htmlFor="pres-dir"
-                    className="block text-xs font-bold text-[#0F172A]"
+                    className="block text-xs font-bold text-[var(--text)]"
                   >
                     Dirección / Localidad
                   </label>
@@ -250,22 +238,22 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
                     value={direccion}
                     onChange={(e) => setDireccion(e.target.value)}
                     placeholder="Ej: Av. San Martín 1250, Morón"
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm outline-none focus:border-[#1E3A8A]"
+                    className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[#1E3A8A]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="pres-entrega"
-                    className="block text-xs font-bold text-[#0F172A]"
+                    className="block text-xs font-bold text-[var(--text)]"
                   >
-                    Método de entrega / colocación
+                    Modalidad de entrega / colocación
                   </label>
                   <select
                     id="pres-entrega"
                     value={entrega}
                     onChange={(e) => setEntrega(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm outline-none focus:border-[#1E3A8A]"
+                    className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[#1E3A8A]"
                   >
                     <option value="Con colocación a domicilio">Con colocación a domicilio</option>
                     <option value="Envío por flete (sin colocar)">Envío por flete (sin colocar)</option>
@@ -273,20 +261,14 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
                   </select>
                 </div>
 
-                <div className="rounded-2xl bg-slate-100 p-3.5 text-xs">
-                  <div className="flex items-center justify-between text-slate-600">
-                    <span>Subtotal estimado</span>
-                    <span className="font-bold text-[#0F172A]">{formatARS(subtotal)}</span>
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs">
+                  <div className="flex items-center justify-between text-[var(--muted)]">
+                    <span>Estilos seleccionados</span>
+                    <span className="font-bold text-[var(--text)]">{totalModelos}</span>
                   </div>
-                  <div className="mt-1.5 flex items-center justify-between text-slate-600">
-                    <span>Envío / Colocación</span>
-                    <span className="font-bold text-[#1E3A8A]">A coordinar</span>
-                  </div>
-                  <div className="mt-2.5 flex items-baseline justify-between border-t border-slate-200 pt-2.5">
-                    <span className="text-sm font-extrabold text-[#0F172A]">Total ref.</span>
-                    <span className="text-lg font-black text-[#1E3A8A]">
-                      {formatARS(subtotal)}
-                    </span>
+                  <div className="mt-1.5 flex items-center justify-between text-[var(--muted)]">
+                    <span>Presupuesto</span>
+                    <span className="font-bold text-[#FACC15]">Según medidas y material</span>
                   </div>
                 </div>
               </div>
@@ -296,14 +278,14 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
 
         {/* Footer botón WhatsApp */}
         {items.length > 0 && (
-          <div className="border-t border-slate-200 bg-white p-4">
+          <div className="border-t border-[var(--border)] bg-[var(--card)] p-4">
             <button
               type="button"
               onClick={enviarWhatsApp}
               className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-5 py-3 text-xs font-extrabold tracking-wider text-[#FACC15] uppercase shadow-md transition hover:bg-[#172554] active:scale-[0.99]"
             >
               <MessageCircle className="h-4 w-4" />
-              Enviar por WhatsApp ({formatARS(subtotal)})
+              Pedir presupuesto por WhatsApp
             </button>
           </div>
         )}
