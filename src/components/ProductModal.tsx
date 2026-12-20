@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, ClipboardList, Heart, Star, Truck, X } from 'lucide-react';
+import { Check, ClipboardList, Heart, Truck, X } from 'lucide-react';
 import { Product } from '../data/herreriaData';
 import { HerreriaPlaceholder } from './HerreriaPlaceholder';
 
@@ -83,9 +83,17 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             <div>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#FACC15]">
-                    <Star className="h-3.5 w-3.5 fill-[#FACC15] text-[#EAB308]" />
-                    {product.rating} · {product.specLabel}
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FACC15]">
+                    <span className="inline-flex items-center gap-1">
+                      <Heart
+                        className={`h-3.5 w-3.5 ${
+                          wished ? 'fill-rose-500 text-rose-500' : 'fill-rose-500/80 text-rose-500'
+                        }`}
+                      />
+                      <span className="text-[var(--text)]">{product.likes + (wished ? 1 : 0)}</span>
+                    </span>
+                    <span>·</span>
+                    <span>{product.specLabel}</span>
                   </span>
                   <h3 className="mt-1 font-editorial text-2xl leading-snug text-[var(--text)]">
                     {product.name}

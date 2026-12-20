@@ -17,7 +17,7 @@ export interface Product {
   image?: string;
   specLabel: string;
   description: string;
-  rating: string;
+  likes: number;
 }
 
 export interface BagItem {
@@ -62,7 +62,7 @@ export const PRODUCTS: Product[] = [
     specLabel: 'A medida · Apto motor',
     description:
       'Portón corredizo fabricado en caño estructural reforzado con chapa plegada calibre 18, carro con rulemanes blindados y antióxido industrial.',
-    rating: '5.0',
+    likes: 28,
   },
   {
     id: 'porton-corredizo-listones',
@@ -75,7 +75,7 @@ export const PRODUCTS: Product[] = [
     specLabel: 'A medida · Con puerta',
     description:
       'Diseño contemporáneo con listones horizontales espaciados, puerta de acceso integrada con cerradura doble paleta y terminación en pintura sintética o epoxi.',
-    rating: '4.9',
+    likes: 24,
   },
   {
     id: 'porton-levadizo-contrapeso',
@@ -88,7 +88,7 @@ export const PRODUCTS: Product[] = [
     specLabel: 'Instalación disponible',
     description:
       'Portón levadizo balanceado de apertura suave, ideal para garages sin espacio lateral. Listo para motor central o lateral con control remoto.',
-    rating: '5.0',
+    likes: 31,
   },
   {
     id: 'reja-frente-minimalista',
@@ -101,7 +101,7 @@ export const PRODUCTS: Product[] = [
     specLabel: 'Según frente y altura',
     description:
       'Reja perimetral de frente con líneas rectas modernas, soldadura reforzada y tratamiento antióxido. Se fabrica a la medida exacta de tu frente.',
-    rating: '4.9',
+    likes: 19,
   },
   {
     id: 'reja-frente-clasica-lanzas',
@@ -112,7 +112,7 @@ export const PRODUCTS: Product[] = [
     specLabel: 'Hierro macizo · Antióxido',
     description:
       'Reja tradicional de alta seguridad en hierro macizo, resistente a impactos y con terminación lista para amurar o atornillar.',
-    rating: '4.8',
+    likes: 15,
   },
   {
     id: 'reja-ventana-seguridad',
@@ -125,7 +125,7 @@ export const PRODUCTS: Product[] = [
     specLabel: 'Medida estándar o a pedido',
     description:
       'Reja de seguridad para ventanas de frente o patio, soldada con marco de planchuela y barras macizas cada 12 cm.',
-    rating: '4.9',
+    likes: 22,
   },
   {
     id: 'puerta-reja-seguridad',
@@ -138,7 +138,7 @@ export const PRODUCTS: Product[] = [
     specLabel: 'Lista para colocar',
     description:
       'Puerta reja con marco reforzado, bisagras munición de alta resistencia, cerradura de seguridad y protección contra palancas.',
-    rating: '5.0',
+    likes: 27,
   },
   {
     id: 'porton-doble-hoja-abrir',
@@ -149,6 +149,6 @@ export const PRODUCTS: Product[] = [
     specLabel: 'A medida · Con cerrojos',
     description:
       'Portón batiente de dos hojas con parte inferior ciega y superior en reja, ideal para entradas amplias de viviendas o quintas.',
-    rating: '4.8',
+    likes: 16,
   },
 ];

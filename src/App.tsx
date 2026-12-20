@@ -11,12 +11,12 @@ import {
   Search,
   Shield,
   ShieldCheck,
-  Star,
   Sun,
   Truck,
   Wrench,
   X,
 } from 'lucide-react';
+import { BotonWhatsApp } from './components/BotonWhatsApp';
 import { HeroPerfilMovil } from './components/HeroPerfilMovil';
 import { HerreriaPlaceholder } from './components/HerreriaPlaceholder';
 import { PresupuestoDrawer } from './components/PresupuestoDrawer';
@@ -37,7 +37,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
 
-  const [wishlist, setWishlist] = useState<string[]>(['porton-corredizo-ciego']);
+  const [wishlist, setWishlist] = useState<string[]>([]);
   const [bag, setBag] = useState<BagItem[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
@@ -527,9 +527,19 @@ export default function App() {
                         <span className="truncate text-[10px] font-bold tracking-wide text-[#FACC15] uppercase">
                           {product.specLabel}
                         </span>
-                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-[var(--muted)]">
-                          <Star className="h-3 w-3 fill-[#FACC15] text-[#EAB308]" />
-                          {product.rating}
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-bold transition-transform ${
+                            wished
+                              ? 'scale-105 bg-rose-500/15 text-rose-500'
+                              : 'text-[var(--muted)]'
+                          }`}
+                        >
+                          <Heart
+                            className={`h-3.5 w-3.5 transition-all ${
+                              wished ? 'fill-rose-500 text-rose-500' : 'fill-rose-500/75 text-rose-500'
+                            }`}
+                          />
+                          <span className="tabular-nums">{product.likes + (wished ? 1 : 0)}</span>
                         </span>
                       </div>
 
@@ -645,12 +655,14 @@ export default function App() {
         </div>
       </footer>
 
+      <BotonWhatsApp />
+
       {/* BARRA INFERIOR FIJA EN MÓVIL */}
       <nav
         aria-label="Navegación rápida móvil"
         className="fixed right-0 bottom-0 left-0 z-40 border-t border-[var(--border)] bg-[var(--card)]/95 px-2 py-1.5 backdrop-blur-md md:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
+        <div className="mx-auto grid max-w-md grid-cols-3 gap-1">
           <a
             href="#top"
             onClick={() => {
@@ -671,16 +683,6 @@ export default function App() {
             <LayoutGrid className="h-5 w-5" />
             <span className="mt-0.5">Catálogo</span>
           </button>
-
-          <a
-            href={`https://wa.me/${WHATSAPP_NUMBER}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-bold text-[var(--muted)] hover:text-[var(--text)]"
-          >
-            <MessageCircle className="h-5 w-5" />
-            <span className="mt-0.5">WhatsApp</span>
-          </a>
 
           <button
             type="button"
