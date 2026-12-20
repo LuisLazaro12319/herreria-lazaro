@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { ClipboardList, MessageCircle, Minus, Plus, Trash2, X } from 'lucide-react';
-import { BagItem, MARCA_HERRERIA, WHATSAPP_NUMBER } from '../data/herreriaData';
+import { BagItem } from '../data/herreriaData';
+import { type MarcaData } from '../lib/catalogStore';
+import { optimizarUrlCloudinary } from '../lib/cloudinary';
 import { HerreriaPlaceholder } from './HerreriaPlaceholder';
 
 interface PresupuestoDrawerProps {
   open: boolean;
   onClose: () => void;
   items: BagItem[];
+  marca: MarcaData;
   onUpdateQty: (key: string, delta: number) => void;
   onRemove: (key: string) => void;
   onClear: () => void;
@@ -16,6 +19,7 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
   open,
   onClose,
   items,
+  marca,
   onUpdateQty,
   onRemove,
   onClear,
@@ -45,7 +49,7 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
       .join('\n');
 
     const mensaje = [
-      `¡Hola *${MARCA_HERRERIA.nombre}*! Me interesa cotizar estos estilos:`,
+      `¡Hola *${marca.nombre}*! Me interesa cotizar estos estilos:`,
       '',
       detalle,
       '',
@@ -58,7 +62,7 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
       .filter(Boolean)
       .join('\n');
 
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
+    const url = `https://wa.me/${marca.whatsapp}?text=${encodeURIComponent(mensaje)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
@@ -128,7 +132,11 @@ export const PresupuestoDrawer: React.FC<PresupuestoDrawerProps> = ({
                     <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[var(--card-alt)]">
                       {item.product.image ? (
                         <img
-                          src={`${base}${item.product.image}`}
+                          src={
+                            item.product.image.startsWith('http')
+                              ? optimizarUrlCloudinary(item.product.image, 400)
+                              : `${base}${item.product.image}`
+                          }
                           alt={item.product.name}
                           className="h-full w-full object-cover"
                         />

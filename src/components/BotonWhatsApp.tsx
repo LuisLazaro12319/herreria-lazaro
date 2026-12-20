@@ -1,9 +1,9 @@
 import React from 'react';
-import { MARCA_HERRERIA, WHATSAPP_NUMBER } from '../data/herreriaData';
+import { type MarcaData } from '../lib/catalogStore';
 
-export function BotonWhatsApp() {
-  const mensaje = `¡Hola ${MARCA_HERRERIA.nombre}! Quería hacer una consulta 😊`;
-  const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
+export function BotonWhatsApp({ marca }: { marca: MarcaData }) {
+  const mensaje = `¡Hola ${marca.nombre}! Quería hacer una consulta 😊`;
+  const href = `https://wa.me/${marca.whatsapp}?text=${encodeURIComponent(mensaje)}`;
 
   return (
     <a

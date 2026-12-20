@@ -11,7 +11,8 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import { MARCA_HERRERIA, WHATSAPP_NUMBER } from '../data/herreriaData';
+import { type MarcaData } from '../lib/catalogStore';
+import { optimizarUrlCloudinary } from '../lib/cloudinary';
 
 const DIAS_HORARIO = [
   'Domingo',
@@ -28,9 +29,11 @@ type SeccionAcordeon = 'horario' | 'descripcion' | 'redes' | null;
 export function HeroPerfilMovil({
   dark,
   onToggleDark,
+  marca,
 }: {
   dark: boolean;
   onToggleDark: () => void;
+  marca: MarcaData;
 }) {
   const [verMasAbierto, setVerMasAbierto] = useState(false);
   const [seccionAbierta, setSeccionAbierta] = useState<SeccionAcordeon>('redes');
@@ -45,8 +48,8 @@ export function HeroPerfilMovil({
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: MARCA_HERRERIA.nombre,
-          text: MARCA_HERRERIA.tagline,
+          title: marca.nombre,
+          text: marca.tagline,
           url,
         });
         return;
@@ -69,14 +72,22 @@ export function HeroPerfilMovil({
     <section className="bg-[var(--bg)] text-[var(--text)] md:hidden">
       {/* BANNER SUPERIOR AZUL Y AMARILLO */}
       <div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#0F172A]">
-        <div
-          className="absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 30% 40%, rgba(250, 204, 21, 0.35), transparent 60%), linear-gradient(to right, rgba(250, 204, 21, 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(250, 204, 21, 0.14) 1px, transparent 1px)',
-            backgroundSize: '100% 100%, 28px 28px, 28px 28px',
-          }}
-        />
+        {marca.bannerUrl ? (
+          <img
+            src={optimizarUrlCloudinary(marca.bannerUrl, 1200)}
+            alt={`Banner ${marca.nombre}`}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div
+            className="absolute inset-0 opacity-25"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 30% 40%, rgba(250, 204, 21, 0.35), transparent 60%), linear-gradient(to right, rgba(250, 204, 21, 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(250, 204, 21, 0.14) 1px, transparent 1px)',
+              backgroundSize: '100% 100%, 28px 28px, 28px 28px',
+            }}
+          />
+        )}
         <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/40 to-transparent" />
 
         {/* Botones flotantes arriba a la derecha (Compartir + Modo nocturno) */}
@@ -122,18 +133,26 @@ export function HeroPerfilMovil({
 
         {/* Logo circular centrado justo en el punto medio de la línea de corte */}
         <div className="pointer-events-none -mt-12 mb-3 flex justify-center">
-          <div className="pointer-events-auto flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#FACC15] bg-[#1E3A8A] shadow-xl ring-4 ring-[var(--card)]">
-            <Shield className="h-10 w-10 text-[#FACC15]" />
+          <div className="pointer-events-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-[#FACC15] bg-[#1E3A8A] shadow-xl ring-4 ring-[var(--card)]">
+            {marca.logoUrl ? (
+              <img
+                src={optimizarUrlCloudinary(marca.logoUrl, 400)}
+                alt={marca.nombre}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <Shield className="h-10 w-10 text-[#FACC15]" />
+            )}
           </div>
         </div>
 
         <div className="space-y-1 text-center">
           <h1 className="text-2xl font-black tracking-tight text-[var(--text)] uppercase">
-            {MARCA_HERRERIA.nombre}
+            {marca.nombre}
           </h1>
 
           <p className="text-xs text-[var(--muted)]">
-            {MARCA_HERRERIA.direccion} · {MARCA_HERRERIA.ubicacion}
+            {marca.direccion} · {marca.ubicacion}
           </p>
 
           <p className="text-xs text-[var(--text)]">
@@ -149,7 +168,7 @@ export function HeroPerfilMovil({
           </p>
 
           <p className="mx-auto max-w-xs pt-1 text-xs leading-relaxed text-[var(--muted)]">
-            {MARCA_HERRERIA.tagline}
+            {marca.tagline}
           </p>
         </div>
       </div>
@@ -165,13 +184,13 @@ export function HeroPerfilMovil({
             <div
               role="dialog"
               aria-modal="true"
-              aria-label={`Más sobre ${MARCA_HERRERIA.nombre}`}
+              aria-label={`Más sobre ${marca.nombre}`}
               className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-3xl border border-[var(--border)] bg-[var(--card)] p-5 text-[var(--text)] shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mb-4 flex items-center justify-between gap-3">
                 <h2 className="text-base font-extrabold text-[var(--text)]">
-                  Más sobre {MARCA_HERRERIA.nombre}
+                  Más sobre {marca.nombre}
                 </h2>
                 <button
                   type="button"
@@ -184,7 +203,7 @@ export function HeroPerfilMovil({
               </div>
 
               <div className="mb-3 rounded-xl bg-[var(--card-alt)] px-3.5 py-2.5 text-xs text-[var(--text)]">
-                <span className="font-bold">{MARCA_HERRERIA.nombre}</span> ·{' '}
+                <span className="font-bold">{marca.nombre}</span> ·{' '}
                 <span className="font-bold text-[#FACC15]">Abierto</span> · 8:30 AM - 6:30 PM
               </div>
 
@@ -252,7 +271,7 @@ export function HeroPerfilMovil({
 
                 {seccionAbierta === 'descripcion' && (
                   <div className="mb-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-xs leading-relaxed text-[var(--muted)]">
-                    <p>{MARCA_HERRERIA.descripcion}</p>
+                    <p>{marca.descripcion}</p>
                   </div>
                 )}
               </div>
@@ -278,7 +297,7 @@ export function HeroPerfilMovil({
                 {seccionAbierta === 'redes' && (
                   <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--bg)]">
                     <a
-                      href={MARCA_HERRERIA.instagram}
+                      href={marca.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-between px-3.5 py-3 text-xs font-semibold text-[var(--text)] hover:text-[#FACC15]"
@@ -287,7 +306,7 @@ export function HeroPerfilMovil({
                       <ExternalLink className="h-3.5 w-3.5 text-[var(--muted)]" />
                     </a>
                     <a
-                      href={MARCA_HERRERIA.facebook}
+                      href={marca.facebook}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-between px-3.5 py-3 text-xs font-semibold text-[var(--text)] hover:text-[#FACC15]"
@@ -296,7 +315,7 @@ export function HeroPerfilMovil({
                       <ExternalLink className="h-3.5 w-3.5 text-[var(--muted)]" />
                     </a>
                     <a
-                      href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                      href={`https://wa.me/${marca.whatsapp}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-between px-3.5 py-3 text-xs font-semibold text-[var(--text)] hover:text-[#FACC15]"

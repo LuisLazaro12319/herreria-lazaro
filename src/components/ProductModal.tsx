@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Check, ClipboardList, Heart, Truck, X } from 'lucide-react';
 import { Product } from '../data/herreriaData';
+import { optimizarUrlCloudinary } from '../lib/cloudinary';
 import { HerreriaPlaceholder } from './HerreriaPlaceholder';
 
 interface ProductModalProps {
@@ -56,7 +57,11 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           <div className="relative h-52 bg-[var(--card-alt)] sm:col-span-5 sm:h-auto sm:min-h-[320px]">
             {product.image ? (
               <img
-                src={`${base}${product.image}`}
+                src={
+                  product.image.startsWith('http')
+                    ? optimizarUrlCloudinary(product.image, 1200)
+                    : `${base}${product.image}`
+                }
                 alt={product.name}
                 className="h-full w-full object-cover"
               />

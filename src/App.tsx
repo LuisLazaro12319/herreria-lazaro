@@ -16,6 +16,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
+import { AdminPanel } from './components/AdminPanel';
 import { BotonWhatsApp } from './components/BotonWhatsApp';
 import { HeroPerfilMovil } from './components/HeroPerfilMovil';
 import { HerreriaPlaceholder } from './components/HerreriaPlaceholder';
@@ -25,13 +26,20 @@ import {
   BagItem,
   CATEGORIES,
   CategoryId,
-  MARCA_HERRERIA,
   Product,
-  PRODUCTS,
-  WHATSAPP_NUMBER,
 } from './data/herreriaData';
+import { CATALOGO_DEFAULT, leerCatalogo, type CatalogoData } from './lib/catalogStore';
+import { optimizarUrlCloudinary } from './lib/cloudinary';
 
 export default function App() {
+  const [catalogo, setCatalogo] = useState<CatalogoData>(CATALOGO_DEFAULT);
+  const [esAdmin, setEsAdmin] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.location.pathname.replace(/\/+$/, '').endsWith('/admin') ||
+      window.location.hash === '#admin'
+    );
+  });
   const [dark, setDark] = useState(false);
   const [activeCat, setActiveCat] = useState<CategoryId>('todo');
   const [searchQuery, setSearchQuery] = useState('');
@@ -48,6 +56,11 @@ export default function App() {
   const catalogRef = useRef<HTMLElement | null>(null);
   const mobileSearchRef = useRef<HTMLInputElement | null>(null);
   const base = import.meta.env.BASE_URL;
+  const { marca, productos } = catalogo;
+
+  useEffect(() => {
+    leerCatalogo().then((data) => setCatalogo(data));
+  }, []);
 
   useEffect(() => {
     try {
@@ -89,7 +102,7 @@ export default function App() {
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return PRODUCTS.filter((p) => {
+    return productos.filter((p) => {
       if (onlyFavorites && !wishlist.includes(p.id)) return false;
       if (activeCat !== 'todo' && !p.tags.includes(activeCat)) return false;
       if (
@@ -102,7 +115,7 @@ export default function App() {
       }
       return true;
     });
-  }, [activeCat, searchQuery, onlyFavorites, wishlist]);
+  }, [productos, activeCat, searchQuery, onlyFavorites, wishlist]);
 
   const toggleWishlist = (id: string) => {
     setWishlist((prev) =>
@@ -153,6 +166,20 @@ export default function App() {
     return 'bg-[#FACC15] text-[#0F172A]';
   };
 
+  if (esAdmin) {
+    return (
+      <AdminPanel
+        onExit={() => {
+          setEsAdmin(false);
+          if (typeof window !== 'undefined' && window.location.hash === '#admin') {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        }}
+        onSaved={(nuevo) => setCatalogo(nuevo)}
+      />
+    );
+  }
+
   return (
     <div id="top" className="relative min-h-screen bg-[var(--bg)] text-[var(--text)]">
       {/* Barra superior (solo PC; en móvil abre directo en el banner) */}
@@ -177,7 +204,7 @@ export default function App() {
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-xl font-extrabold tracking-tight text-[var(--text)] sm:text-2xl">
-                {MARCA_HERRERIA.nombre}
+                {marca.nombre}
               </span>
               <span className="rounded-md bg-[#FEF9C3] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#854D0E] uppercase">
                 Portones &amp; Rejas
@@ -249,7 +276,7 @@ export default function App() {
       </header>
 
       {/* HERO PERFIL MÓVIL */}
-      <HeroPerfilMovil dark={dark} onToggleDark={toggleDark} />
+      <HeroPerfilMovil dark={dark} onToggleDark={toggleDark} marca={marca} />
 
       {/* HERO PRINCIPAL (PC) */}
       <section className="hidden px-6 pt-7 pb-10 md:block">
@@ -258,7 +285,7 @@ export default function App() {
             <div className="p-8 lg:col-span-7 lg:p-11">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FACC15]/40 bg-white/10 px-3 py-1 text-xs font-bold text-[#FACC15]">
                 <Wrench className="h-3.5 w-3.5" />
-                {MARCA_HERRERIA.nombre} · Trabajos a medida
+                {marca.nombre} · Trabajos a medida
               </span>
 
               <h1 className="mt-4 font-editorial text-4xl leading-[1.08] text-white sm:text-5xl">
@@ -266,7 +293,7 @@ export default function App() {
               </h1>
 
               <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-200">
-                {MARCA_HERRERIA.descripcion}
+                {marca.descripcion}
               </p>
 
               <div className="mt-6 flex flex-wrap gap-3">
@@ -278,7 +305,7 @@ export default function App() {
                   Elegir Estilo
                 </button>
                 <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                  href={`https://wa.me/${marca.whatsapp}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-white/20"
@@ -363,7 +390,21 @@ export default function App() {
             <div className="flex flex-1 items-center gap-5 overflow-x-auto px-1 whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {CATEGORIES.map((cat) => {
                 const active = !onlyFavorites && activeCat === cat.id;
-                return (
+                if (esAdmin) {
+    return (
+      <AdminPanel
+        onExit={() => {
+          setEsAdmin(false);
+          if (typeof window !== 'undefined' && window.location.hash === '#admin') {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        }}
+        onSaved={(nuevo) => setCatalogo(nuevo)}
+      />
+    );
+  }
+
+  return (
                   <button
                     key={cat.id}
                     type="button"
@@ -427,7 +468,21 @@ export default function App() {
         <div className="no-scrollbar mt-3.5 hidden items-center gap-2 overflow-x-auto pb-1 md:flex">
           {CATEGORIES.map((cat) => {
             const active = !onlyFavorites && activeCat === cat.id;
-            return (
+            if (esAdmin) {
+    return (
+      <AdminPanel
+        onExit={() => {
+          setEsAdmin(false);
+          if (typeof window !== 'undefined' && window.location.hash === '#admin') {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        }}
+        onSaved={(nuevo) => setCatalogo(nuevo)}
+      />
+    );
+  }
+
+  return (
               <button
                 key={cat.id}
                 type="button"
@@ -474,7 +529,21 @@ export default function App() {
               const wished = wishlist.includes(product.id);
               const isJustAdded = addedCardId === product.id;
 
-              return (
+              if (esAdmin) {
+    return (
+      <AdminPanel
+        onExit={() => {
+          setEsAdmin(false);
+          if (typeof window !== 'undefined' && window.location.hash === '#admin') {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        }}
+        onSaved={(nuevo) => setCatalogo(nuevo)}
+      />
+    );
+  }
+
+  return (
                 <article
                   key={product.id}
                   className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-2xs transition hover:border-[#FACC15]/60 hover:shadow-md sm:rounded-3xl"
@@ -488,8 +557,13 @@ export default function App() {
                     >
                       {product.image ? (
                         <img
-                          src={`${base}${product.image}`}
+                          src={
+                            product.image.startsWith('http')
+                              ? optimizarUrlCloudinary(product.image, 600)
+                              : `${base}${product.image}`
+                          }
                           alt={product.name}
+                          loading="lazy"
                           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                         />
                       ) : (
@@ -645,17 +719,24 @@ export default function App() {
               <Shield className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-sm font-extrabold text-[var(--text)]">{MARCA_HERRERIA.nombre}</p>
-              <p className="text-[11px] text-[var(--muted)]">{MARCA_HERRERIA.tagline}</p>
+              <p className="text-sm font-extrabold text-[var(--text)]">{marca.nombre}</p>
+              <p className="text-[11px] text-[var(--muted)]">{marca.tagline}</p>
             </div>
           </div>
-          <p className="text-xs text-[var(--muted)]">
-            Demo web · {MARCA_HERRERIA.nombre} · Portones &amp; Rejas a medida
-          </p>
+          <div className="flex items-center gap-3 text-xs text-[var(--muted)]">
+            <span>{marca.nombre} · Portones &amp; Rejas a medida</span>
+            <button
+              type="button"
+              onClick={() => setEsAdmin(true)}
+              className="underline hover:text-[#FACC15]"
+            >
+              Panel Admin
+            </button>
+          </div>
         </div>
       </footer>
 
-      <BotonWhatsApp />
+      <BotonWhatsApp marca={marca} />
 
       {/* BARRA INFERIOR FIJA EN MÓVIL */}
       <nav
@@ -729,7 +810,21 @@ export default function App() {
             <div className="flex flex-col gap-1.5">
               {CATEGORIES.map((cat) => {
                 const active = !onlyFavorites && activeCat === cat.id;
-                return (
+                if (esAdmin) {
+    return (
+      <AdminPanel
+        onExit={() => {
+          setEsAdmin(false);
+          if (typeof window !== 'undefined' && window.location.hash === '#admin') {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        }}
+        onSaved={(nuevo) => setCatalogo(nuevo)}
+      />
+    );
+  }
+
+  return (
                   <button
                     key={cat.id}
                     type="button"
@@ -765,6 +860,7 @@ export default function App() {
         open={bagOpen}
         onClose={() => setBagOpen(false)}
         items={bag}
+        marca={marca}
         onUpdateQty={updateQty}
         onRemove={removeBagItem}
         onClear={() => setBag([])}
