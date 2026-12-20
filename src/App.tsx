@@ -1,0 +1,763 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Check,
+  ClipboardList,
+  Hammer,
+  Heart,
+  Home,
+  LayoutGrid,
+  MessageCircle,
+  Search,
+  Shield,
+  ShieldCheck,
+  Star,
+  Truck,
+  Wrench,
+  X,
+} from 'lucide-react';
+import { HeroPerfilMovil } from './components/HeroPerfilMovil';
+import { HerreriaPlaceholder } from './components/HerreriaPlaceholder';
+import { PresupuestoDrawer } from './components/PresupuestoDrawer';
+import { ProductModal } from './components/ProductModal';
+import {
+  BagItem,
+  CATEGORIES,
+  CategoryId,
+  formatARS,
+  MARCA_HERRERIA,
+  Product,
+  PRODUCTS,
+  WHATSAPP_NUMBER,
+} from './data/herreriaData';
+
+export default function App() {
+  const [activeCat, setActiveCat] = useState<CategoryId>('todo');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [sortBy, setSortBy] = useState<'destacados' | 'menor' | 'mayor'>('destacados');
+
+  const [wishlist, setWishlist] = useState<string[]>(['porton-corredizo-ciego']);
+  const [bag, setBag] = useState<BagItem[]>([]);
+  const [bagOpen, setBagOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [addedCardId, setAddedCardId] = useState<string | null>(null);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [mobileCatsOpen, setMobileCatsOpen] = useState(false);
+
+  const catalogRef = useRef<HTMLElement | null>(null);
+  const mobileSearchRef = useRef<HTMLInputElement | null>(null);
+  const base = import.meta.env.BASE_URL;
+
+  useEffect(() => {
+    const anyOverlay = bagOpen || Boolean(quickViewProduct) || mobileCatsOpen;
+    document.body.style.overflow = anyOverlay ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [bagOpen, quickViewProduct, mobileCatsOpen]);
+
+  const totalBagCount = useMemo(
+    () => bag.reduce((sum, item) => sum + item.quantity, 0),
+    [bag],
+  );
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = PRODUCTS.filter((p) => {
+      if (onlyFavorites && !wishlist.includes(p.id)) return false;
+      if (activeCat !== 'todo' && !p.tags.includes(activeCat)) return false;
+      if (
+        q &&
+        !p.name.toLowerCase().includes(q) &&
+        !p.subtitle.toLowerCase().includes(q) &&
+        !p.specLabel.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    if (sortBy === 'menor') {
+      return [...list].sort((a, b) => a.price - b.price);
+    }
+    if (sortBy === 'mayor') {
+      return [...list].sort((a, b) => b.price - a.price);
+    }
+    return list;
+  }, [activeCat, searchQuery, onlyFavorites, wishlist, sortBy]);
+
+  const toggleWishlist = (id: string) => {
+    setWishlist((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const addProductToBag = (product: Product, medidas?: string) => {
+    const key = `${product.id}::${medidas ?? 'estandar'}`;
+    setBag((prev) => {
+      const found = prev.find((i) => i.key === key);
+      if (found) {
+        return prev.map((i) => (i.key === key ? { ...i, quantity: i.quantity + 1 } : i));
+      }
+      return [...prev, { key, product, quantity: 1, medidas }];
+    });
+  };
+
+  const handleQuickCardAdd = (product: Product) => {
+    addProductToBag(product);
+    setAddedCardId(product.id);
+    window.setTimeout(() => {
+      setAddedCardId((curr) => (curr === product.id ? null : curr));
+    }, 1100);
+  };
+
+  const updateQty = (key: string, delta: number) => {
+    setBag((prev) =>
+      prev
+        .map((item) =>
+          item.key === key ? { ...item, quantity: item.quantity + delta } : item,
+        )
+        .filter((item) => item.quantity > 0),
+    );
+  };
+
+  const removeBagItem = (key: string) => {
+    setBag((prev) => prev.filter((item) => item.key !== key));
+  };
+
+  const scrollToCatalog = () => {
+    catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const badgeClasses = (tone?: 'blue' | 'yellow' | 'dark') => {
+    if (tone === 'blue') return 'bg-[#1E3A8A] text-white';
+    if (tone === 'dark') return 'bg-[#0F172A] text-[#FACC15]';
+    return 'bg-[#FACC15] text-[#0F172A]';
+  };
+
+  return (
+    <div id="top" className="relative min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+      {/* Barra superior (solo PC; en móvil abre directo en el banner) */}
+      <div className="relative z-40 hidden bg-[#0F172A] px-3.5 py-2 text-xs text-white md:block">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
+          <div className="flex items-center gap-2 font-semibold">
+            <Hammer className="h-3.5 w-3.5 text-[#FACC15]" />
+            <span>
+              Fabricación a medida en hierro estructural · Presupuestos sin cargo por WhatsApp
+            </span>
+          </div>
+          <span className="font-bold text-[#FACC15]">Envíos y colocación</span>
+        </div>
+      </div>
+
+      {/* Header principal (solo PC) */}
+      <header className="sticky top-0 z-40 hidden border-b border-slate-200/90 bg-white/95 backdrop-blur-md md:block">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3">
+          <a href="#top" className="flex shrink-0 items-center gap-2.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1E3A8A] shadow-xs">
+              <Shield className="h-5 w-5 text-[#FACC15]" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">
+                {MARCA_HERRERIA.nombre}
+              </span>
+              <span className="rounded-md bg-[#FEF9C3] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#854D0E] uppercase">
+                Portones &amp; Rejas
+              </span>
+            </div>
+          </a>
+
+          {/* Buscador desktop */}
+          <div className="relative max-w-sm flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar portón corredizo, levadizo, reja..."
+              className="w-full rounded-full border border-slate-200 bg-[#F8FAFC] py-2 pr-8 pl-10 text-xs font-medium text-[#0F172A] outline-none transition focus:border-[#1E3A8A] focus:bg-white"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Limpiar búsqueda"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setOnlyFavorites((v) => !v);
+                scrollToCatalog();
+              }}
+              aria-label="Ver favoritos"
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition ${
+                onlyFavorites
+                  ? 'border-[#1E3A8A] bg-[#EFF6FF] text-[#1E3A8A]'
+                  : 'border-slate-200 bg-white text-[#0F172A] hover:border-slate-300'
+              }`}
+            >
+              <Heart className={`h-4 w-4 ${onlyFavorites ? 'fill-[#1E3A8A]' : ''}`} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setBagOpen(true)}
+              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[#1E3A8A] px-4 text-xs font-extrabold text-[#FACC15] shadow-xs transition hover:bg-[#172554]"
+            >
+              <ClipboardList className="h-4 w-4" />
+              <span>Presupuesto</span>
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FACC15] px-1.5 text-[11px] font-black text-[#0F172A]">
+                {totalBagCount}
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* HERO PERFIL MÓVIL */}
+      <HeroPerfilMovil />
+
+      {/* HERO PRINCIPAL (PC) */}
+      <section className="hidden px-6 pt-7 pb-10 md:block">
+        <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#172554] text-white shadow-[0_24px_60px_-20px_rgba(30,58,138,0.45)]">
+          <div className="grid items-center lg:grid-cols-12">
+            <div className="p-8 lg:col-span-7 lg:p-11">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FACC15]/40 bg-white/10 px-3 py-1 text-xs font-bold text-[#FACC15]">
+                <Wrench className="h-3.5 w-3.5" />
+                {MARCA_HERRERIA.nombre} · Trabajos a medida
+              </span>
+
+              <h1 className="mt-4 font-editorial text-4xl leading-[1.08] text-white sm:text-5xl">
+                Portones y rejas <span className="italic text-[#FACC15]">hechos para durar.</span>
+              </h1>
+
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-200">
+                {MARCA_HERRERIA.descripcion}
+              </p>
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={scrollToCatalog}
+                  className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-xl bg-[#FACC15] px-6 py-3 text-sm font-extrabold text-[#0F172A] shadow-lg transition hover:bg-[#EAB308]"
+                >
+                  Ver Catálogo
+                </button>
+                <a
+                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-white/20"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#FACC15]" />
+                  Consultar por WhatsApp
+                </a>
+              </div>
+
+              <div className="mt-7 grid grid-cols-3 gap-4 border-t border-white/15 pt-5">
+                <div>
+                  <p className="text-base font-extrabold text-[#FACC15]">A Medida</p>
+                  <p className="text-[11px] text-slate-300">Hierro reforzado</p>
+                </div>
+                <div>
+                  <p className="text-base font-extrabold text-[#FACC15]">Colocación</p>
+                  <p className="text-[11px] text-slate-300">En obra o domicilio</p>
+                </div>
+                <div>
+                  <p className="text-base font-extrabold text-[#FACC15]">Sin Cargo</p>
+                  <p className="text-[11px] text-slate-300">Presupuesto rápido</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative h-full min-h-[340px] lg:col-span-5">
+              <HerreriaPlaceholder category="corredizos" title="Herrería Lázaro" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CATÁLOGO INTERACTIVO (2 columnas en móvil, 3 en PC) */}
+      <section ref={catalogRef} id="catalogo" className="mx-auto max-w-6xl px-3.5 pt-4 pb-12 sm:px-6 md:pt-0">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="font-editorial text-2xl text-[#0F172A] sm:text-3xl">
+              {onlyFavorites ? 'Tus Trabajos Guardados' : 'Catálogo de Portones y Rejas'}
+            </h2>
+            <p className="text-xs text-slate-500">
+              Tocá cualquier modelo para ver detalles, sumar medidas y pedir presupuesto por WhatsApp
+            </p>
+          </div>
+
+          <div className="hidden items-center gap-2 md:flex">
+            <span className="text-xs font-semibold text-slate-500">Ordenar:</span>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as 'destacados' | 'menor' | 'mayor')}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+            >
+              <option value="destacados">Más pedidos</option>
+              <option value="menor">Menor precio ref.</option>
+              <option value="mayor">Mayor precio ref.</option>
+            </select>
+          </div>
+        </div>
+
+        {/* BARRA MÓVIL: lupa + filtros + categorías deslizantes con el dedo */}
+        <div className="mt-3 md:hidden">
+          <div className="flex items-center border-b border-slate-200">
+            <div className="flex shrink-0 items-center gap-1 pr-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileSearchOpen((prev) => {
+                    const next = !prev;
+                    if (next) setTimeout(() => mobileSearchRef.current?.focus(), 60);
+                    return next;
+                  });
+                }}
+                aria-label="Buscar trabajo"
+                className={`flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${
+                  mobileSearchOpen || searchQuery ? 'text-[#1E3A8A]' : 'text-[#0F172A]'
+                }`}
+              >
+                <Search className="h-[19px] w-[19px]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMobileCatsOpen(true)}
+                aria-label="Ver todas las categorías"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-[#0F172A]"
+              >
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="4" x2="20" y1="6" y2="6" />
+                  <line x1="4" x2="20" y1="12" y2="12" />
+                  <line x1="4" x2="20" y1="18" y2="18" />
+                  <circle cx="9" cy="6" r="1.5" fill="currentColor" />
+                  <circle cx="15" cy="12" r="1.5" fill="currentColor" />
+                  <circle cx="11" cy="18" r="1.5" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="flex flex-1 items-center gap-5 overflow-x-auto px-1 whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {CATEGORIES.map((cat) => {
+                const active = !onlyFavorites && activeCat === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      setOnlyFavorites(false);
+                      setActiveCat(cat.id);
+                    }}
+                    className={`shrink-0 border-b-2 py-2.5 text-xs font-extrabold tracking-wider uppercase transition-colors ${
+                      active
+                        ? 'border-[#1E3A8A] text-[#1E3A8A]'
+                        : 'border-transparent text-slate-500 hover:text-[#0F172A]'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {(mobileSearchOpen || searchQuery.length > 0) && (
+            <div className="relative mt-3">
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                ref={mobileSearchRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar portón, reja, puerta..."
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white pr-9 pl-10 text-sm text-[#0F172A] placeholder:text-slate-400 outline-none focus:border-[#1E3A8A]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Borrar búsqueda"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          )}
+
+          {onlyFavorites && (
+            <div className="mt-2.5">
+              <button
+                type="button"
+                onClick={() => setOnlyFavorites(false)}
+                className="rounded-full bg-[#1E3A8A] px-3.5 py-1 text-xs font-bold text-[#FACC15]"
+              >
+                ✕ Quitar filtro Guardados ({wishlist.length})
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Categorías PC */}
+        <div className="no-scrollbar mt-3.5 hidden items-center gap-2 overflow-x-auto pb-1 md:flex">
+          {CATEGORIES.map((cat) => {
+            const active = !onlyFavorites && activeCat === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => {
+                  setOnlyFavorites(false);
+                  setActiveCat(cat.id);
+                }}
+                className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                  active
+                    ? 'bg-[#1E3A8A] text-[#FACC15] shadow-xs'
+                    : 'border border-slate-200 bg-white text-[#0F172A] hover:border-[#1E3A8A]'
+                }`}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* GRILLA 2 COLUMNAS MÓVIL, 3 PC */}
+        {filteredProducts.length === 0 ? (
+          <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-10 text-center">
+            <p className="font-editorial text-2xl text-[#0F172A]">
+              No encontramos trabajos con ese filtro
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Probá limpiando la búsqueda o volviendo a ver todo el catálogo.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setOnlyFavorites(false);
+                setActiveCat('todo');
+              }}
+              className="mt-4 inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#1E3A8A] px-5 py-2 text-xs font-extrabold text-[#FACC15]"
+            >
+              Ver todos los trabajos
+            </button>
+          </div>
+        ) : (
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+            {filteredProducts.map((product) => {
+              const wished = wishlist.includes(product.id);
+              const isJustAdded = addedCardId === product.id;
+
+              return (
+                <article
+                  key={product.id}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs transition hover:border-[#1E3A8A]/40 hover:shadow-md sm:rounded-3xl"
+                >
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => setQuickViewProduct(product)}
+                      className="block h-full w-full text-left"
+                      aria-label={`Ver detalle de ${product.name}`}
+                    >
+                      {product.image ? (
+                        <img
+                          src={`${base}${product.image}`}
+                          alt={product.name}
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <HerreriaPlaceholder category={product.category} title={product.name} />
+                      )}
+                    </button>
+
+                    {product.badge && (
+                      <span
+                        className={`pointer-events-none absolute top-2.5 left-2.5 max-w-[calc(100%-3.25rem)] truncate rounded-md px-2 py-0.5 text-[10px] font-extrabold tracking-wide shadow-xs sm:px-2.5 sm:py-1 sm:text-[11px] ${badgeClasses(
+                          product.badgeTone,
+                        )}`}
+                      >
+                        {product.badge}
+                      </span>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => toggleWishlist(product.id)}
+                      aria-label={wished ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+                      className="absolute top-2.5 right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#0F172A] shadow-xs transition hover:scale-105 sm:h-9 sm:w-9"
+                    >
+                      <Heart
+                        className={`h-4 w-4 ${
+                          wished ? 'fill-[#1E3A8A] text-[#1E3A8A]' : 'text-slate-700'
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-3 sm:p-4">
+                    <div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="truncate text-[10px] font-bold tracking-wide text-[#1E3A8A] uppercase">
+                          {product.specLabel}
+                        </span>
+                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-slate-600">
+                          <Star className="h-3 w-3 fill-[#FACC15] text-[#EAB308]" />
+                          {product.rating}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setQuickViewProduct(product)}
+                        className="mt-1.5 block text-left"
+                      >
+                        <h3 className="line-clamp-2 min-h-[2.1rem] text-xs leading-snug font-extrabold text-[#0F172A] group-hover:text-[#1E3A8A] sm:min-h-0 sm:text-base">
+                          {product.name}
+                        </h3>
+                        <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500 sm:text-xs">
+                          {product.subtitle}
+                        </p>
+                      </button>
+
+                      <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
+                        <span className="text-sm font-extrabold text-[#0F172A] sm:text-lg">
+                          {formatARS(product.price)}
+                        </span>
+                        {product.oldPrice && (
+                          <span className="text-[11px] font-medium text-slate-400 line-through sm:text-xs">
+                            {formatARS(product.oldPrice)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleQuickCardAdd(product)}
+                      className={`mt-3 inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-extrabold shadow-2xs transition active:scale-[0.98] sm:min-h-[42px] sm:text-sm ${
+                        isJustAdded
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-[#1E3A8A] text-[#FACC15] hover:bg-[#172554]'
+                      }`}
+                    >
+                      {isJustAdded ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" />
+                          <span>¡Sumado!</span>
+                        </>
+                      ) : (
+                        <>
+                          <ClipboardList className="h-3.5 w-3.5" />
+                          <span>Presupuestar</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* BENEFICIOS / CONFIANZA */}
+      <section className="mx-auto max-w-6xl px-3.5 pb-12 sm:px-6">
+        <div className="grid grid-cols-3 gap-2.5 rounded-3xl border border-slate-200 bg-white p-4 sm:gap-6 sm:p-7">
+          <div className="flex flex-col items-center text-center sm:flex-row sm:text-left sm:gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#1E3A8A]">
+              <Hammer className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="mt-2 text-xs font-extrabold text-[#0F172A] sm:mt-0 sm:text-sm">
+                Hierro estructural
+              </h3>
+              <p className="hidden text-xs text-slate-500 sm:block">
+                Materiales reforzados y antióxido
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center text-center sm:flex-row sm:text-left sm:gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FEF9C3] text-[#854D0E]">
+              <Truck className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="mt-2 text-xs font-extrabold text-[#0F172A] sm:mt-0 sm:text-sm">
+                Envío y colocación
+              </h3>
+              <p className="hidden text-xs text-slate-500 sm:block">
+                Llevamos e instalamos en domicilio
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center text-center sm:flex-row sm:text-left sm:gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#1E3A8A]">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="mt-2 text-xs font-extrabold text-[#0F172A] sm:mt-0 sm:text-sm">
+                Trato directo
+              </h3>
+              <p className="hidden text-xs text-slate-500 sm:block">
+                Presupuestos sin cargo por WhatsApp
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-200 bg-white pt-8 pb-24 md:pb-10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-left">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1E3A8A] text-[#FACC15]">
+              <Shield className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="text-sm font-extrabold text-[#0F172A]">{MARCA_HERRERIA.nombre}</p>
+              <p className="text-[11px] text-slate-500">{MARCA_HERRERIA.tagline}</p>
+            </div>
+          </div>
+          <p className="text-xs text-slate-500">
+            Demo web · {MARCA_HERRERIA.nombre} · Portones &amp; Rejas a medida
+          </p>
+        </div>
+      </footer>
+
+      {/* BARRA INFERIOR FIJA EN MÓVIL */}
+      <nav
+        aria-label="Navegación rápida móvil"
+        className="fixed right-0 bottom-0 left-0 z-40 border-t border-slate-200 bg-white/95 px-2 py-1.5 backdrop-blur-md md:hidden"
+      >
+        <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
+          <a
+            href="#top"
+            onClick={() => {
+              setOnlyFavorites(false);
+              setActiveCat('todo');
+            }}
+            className="flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-bold text-[#1E3A8A]"
+          >
+            <Home className="h-5 w-5" />
+            <span className="mt-0.5">Inicio</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={scrollToCatalog}
+            className="flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-bold text-slate-600 hover:text-[#1E3A8A]"
+          >
+            <LayoutGrid className="h-5 w-5" />
+            <span className="mt-0.5">Catálogo</span>
+          </button>
+
+          <a
+            href={`https://wa.me/${WHATSAPP_NUMBER}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-bold text-slate-600 hover:text-[#1E3A8A]"
+          >
+            <MessageCircle className="h-5 w-5" />
+            <span className="mt-0.5">WhatsApp</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setBagOpen(true)}
+            className="relative flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-bold text-[#0F172A]"
+          >
+            <div className="relative">
+              <ClipboardList className="h-5 w-5 text-[#1E3A8A]" />
+              {totalBagCount > 0 && (
+                <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FACC15] px-1 text-[10px] font-black text-[#0F172A]">
+                  {totalBagCount}
+                </span>
+              )}
+            </div>
+            <span className="mt-0.5">Presupuesto</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Modal listado de categorías móvil */}
+      {mobileCatsOpen && (
+        <div
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/60 backdrop-blur-xs md:hidden"
+          onClick={() => setMobileCatsOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Categorías"
+            className="w-full rounded-t-3xl bg-white p-5 text-[#0F172A] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 className="text-sm font-black tracking-wider uppercase">Categorías</h3>
+              <button
+                type="button"
+                onClick={() => setMobileCatsOpen(false)}
+                aria-label="Cerrar categorías"
+                className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0F172A] text-[#FACC15]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              {CATEGORIES.map((cat) => {
+                const active = !onlyFavorites && activeCat === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      setOnlyFavorites(false);
+                      setActiveCat(cat.id);
+                      setMobileCatsOpen(false);
+                    }}
+                    className={`rounded-xl px-3.5 py-2.5 text-left text-xs font-bold tracking-wider uppercase ${
+                      active ? 'bg-[#1E3A8A] text-[#FACC15]' : 'bg-[#F8FAFC] text-[#0F172A]'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ProductModal
+        product={quickViewProduct}
+        wished={quickViewProduct ? wishlist.includes(quickViewProduct.id) : false}
+        onToggleWish={toggleWishlist}
+        onAdd={addProductToBag}
+        onClose={() => setQuickViewProduct(null)}
+      />
+
+      <PresupuestoDrawer
+        open={bagOpen}
+        onClose={() => setBagOpen(false)}
+        items={bag}
+        onUpdateQty={updateQty}
+        onRemove={removeBagItem}
+        onClear={() => setBag([])}
+      />
+    </div>
+  );
+}

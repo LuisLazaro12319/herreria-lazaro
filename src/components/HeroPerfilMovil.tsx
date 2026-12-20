@@ -1,0 +1,304 @@
+import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  ChevronDown,
+  Clock,
+  ExternalLink,
+  Info,
+  MessageCircle,
+  Share2,
+  Shield,
+  X,
+} from 'lucide-react';
+import { MARCA_HERRERIA, WHATSAPP_NUMBER } from '../data/herreriaData';
+
+const DIAS_HORARIO = [
+  'Domingo',
+  'Lunes',
+  'Martes',
+  'Miércoles',
+  'Jueves',
+  'Viernes',
+  'Sábado',
+];
+
+type SeccionAcordeon = 'horario' | 'descripcion' | 'redes' | null;
+
+export function HeroPerfilMovil() {
+  const [verMasAbierto, setVerMasAbierto] = useState(false);
+  const [seccionAbierta, setSeccionAbierta] = useState<SeccionAcordeon>('redes');
+  const [copiado, setCopiado] = useState(false);
+
+  const toggleSeccion = (sec: Exclude<SeccionAcordeon, null>) => {
+    setSeccionAbierta((actual) => (actual === sec ? null : sec));
+  };
+
+  const compartir = async () => {
+    const url = typeof window !== 'undefined' ? window.location.href : '';
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: MARCA_HERRERIA.nombre,
+          text: MARCA_HERRERIA.tagline,
+          url,
+        });
+        return;
+      } catch {
+        // Cancelado; pasamos a copiar.
+      }
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard && url) {
+      try {
+        await navigator.clipboard.writeText(url);
+        setCopiado(true);
+        setTimeout(() => setCopiado(false), 2000);
+      } catch {
+        // Sin permisos.
+      }
+    }
+  };
+
+  return (
+    <section className="bg-[#F8FAFC] text-[#0F172A] md:hidden">
+      {/* BANNER SUPERIOR AZUL Y AMARILLO (listo para reemplazar por tu foto horizontal) */}
+      <div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#0F172A]">
+        <div
+          className="absolute inset-0 opacity-25"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 30% 40%, rgba(250, 204, 21, 0.35), transparent 60%), linear-gradient(to right, rgba(250, 204, 21, 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(250, 204, 21, 0.14) 1px, transparent 1px)',
+            backgroundSize: '100% 100%, 28px 28px, 28px 28px',
+          }}
+        />
+        <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/40 to-transparent" />
+
+        {/* Botones flotantes arriba a la derecha (Compartir + WhatsApp) */}
+        <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={compartir}
+            aria-label="Compartir catálogo"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#0F172A] shadow-md transition hover:scale-105"
+          >
+            <Share2 className="h-4 w-4" />
+          </button>
+
+          <a
+            href={`https://wa.me/${WHATSAPP_NUMBER}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Consultar por WhatsApp"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FACC15] text-[#0F172A] shadow-md transition hover:scale-105"
+          >
+            <MessageCircle className="h-4 w-4" />
+          </a>
+        </div>
+
+        {copiado && (
+          <div className="absolute top-3 left-3 z-10 rounded-full bg-[#FACC15] px-3 py-1 text-[11px] font-bold text-[#0F172A] shadow">
+            Link copiado
+          </div>
+        )}
+      </div>
+
+      {/* TARJETA DE PERFIL SUPERPUESTA */}
+      <div className="relative -mt-5 rounded-t-3xl border-t border-slate-200 bg-white px-4 pb-5">
+        <button
+          type="button"
+          onClick={() => {
+            setSeccionAbierta('redes');
+            setVerMasAbierto(true);
+          }}
+          className="absolute top-3 right-4 rounded-xl bg-[#1E3A8A] px-3.5 py-1.5 text-xs font-bold text-[#FACC15] shadow transition active:scale-95"
+        >
+          Ver Más
+        </button>
+
+        {/* Logo circular centrado justo en el punto medio de la línea de corte */}
+        <div className="pointer-events-none -mt-12 mb-3 flex justify-center">
+          <div className="pointer-events-auto flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#FACC15] bg-[#1E3A8A] shadow-xl ring-4 ring-white">
+            <Shield className="h-10 w-10 text-[#FACC15]" />
+          </div>
+        </div>
+
+        <div className="space-y-1 text-center">
+          <h1 className="text-2xl font-black tracking-tight text-[#0F172A] uppercase">
+            {MARCA_HERRERIA.nombre}
+          </h1>
+
+          <p className="text-xs text-slate-500">
+            {MARCA_HERRERIA.direccion} · {MARCA_HERRERIA.ubicacion}
+          </p>
+
+          <p className="text-xs text-slate-700">
+            <span className="font-bold text-[#1E3A8A]">Abierto</span>
+            <span className="mx-1.5 text-slate-400">·</span>
+            <span>8:30 AM - 6:30 PM</span>
+          </p>
+
+          <p className="mx-auto max-w-xs pt-1 text-xs leading-relaxed text-slate-500">
+            {MARCA_HERRERIA.tagline}
+          </p>
+        </div>
+      </div>
+
+      {/* MODAL "MÁS SOBRE HERRERÍA LÁZARO" CON ACORDEONES */}
+      {verMasAbierto &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+            onClick={() => setVerMasAbierto(false)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Más sobre ${MARCA_HERRERIA.nombre}`}
+              className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-5 text-[#0F172A] shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <h2 className="text-base font-extrabold text-[#0F172A]">
+                  Más sobre {MARCA_HERRERIA.nombre}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setVerMasAbierto(false)}
+                  aria-label="Cerrar información"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F172A] text-[#FACC15]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="mb-3 rounded-xl bg-slate-100 px-3.5 py-2.5 text-xs text-slate-700">
+                <span className="font-bold text-[#0F172A]">{MARCA_HERRERIA.nombre}</span>{' '}
+                · <span className="font-bold text-[#1E3A8A]">Abierto</span> · 8:30 AM - 6:30 PM
+              </div>
+
+              {/* Acordeón 1: Horario */}
+              <div className="border-b border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => toggleSeccion('horario')}
+                  className="flex w-full items-center justify-between py-3.5 text-left text-sm font-bold text-[#0F172A]"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Clock className="h-4 w-4 text-[#1E3A8A]" />
+                    Horario
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-slate-500 transition-transform ${
+                      seccionAbierta === 'horario' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {seccionAbierta === 'horario' && (
+                  <div className="mb-3 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3">
+                    {DIAS_HORARIO.map((dia) => {
+                      const cerrado = dia === 'Domingo';
+                      return (
+                        <div key={dia} className="flex items-center justify-between py-2 text-xs">
+                          <span className="font-medium text-[#0F172A]">{dia}</span>
+                          <span
+                            className={`rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase ${
+                              cerrado
+                                ? 'bg-slate-200 text-slate-600'
+                                : 'bg-[#FEF9C3] text-[#854D0E]'
+                            }`}
+                          >
+                            {cerrado ? 'Cerrado' : 'Abierto'}
+                          </span>
+                          <span className="text-slate-500">
+                            {cerrado ? '—' : '8:30 AM - 6:30 PM'}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Acordeón 2: Descripción */}
+              <div className="border-b border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => toggleSeccion('descripcion')}
+                  className="flex w-full items-center justify-between py-3.5 text-left text-sm font-bold text-[#0F172A]"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Info className="h-4 w-4 text-[#1E3A8A]" />
+                    Descripción
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-slate-500 transition-transform ${
+                      seccionAbierta === 'descripcion' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {seccionAbierta === 'descripcion' && (
+                  <div className="mb-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 text-xs leading-relaxed text-slate-600">
+                    <p>{MARCA_HERRERIA.descripcion}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Acordeón 3: Redes sociales */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => toggleSeccion('redes')}
+                  className="flex w-full items-center justify-between py-3.5 text-left text-sm font-bold text-[#0F172A]"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Share2 className="h-4 w-4 text-[#1E3A8A]" />
+                    Redes sociales
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-slate-500 transition-transform ${
+                      seccionAbierta === 'redes' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {seccionAbierta === 'redes' && (
+                  <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                    <a
+                      href={MARCA_HERRERIA.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between px-3.5 py-3 text-xs font-semibold text-[#0F172A] hover:text-[#1E3A8A]"
+                    >
+                      <span>Instagram</span>
+                      <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                    </a>
+                    <a
+                      href={MARCA_HERRERIA.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between px-3.5 py-3 text-xs font-semibold text-[#0F172A] hover:text-[#1E3A8A]"
+                    >
+                      <span>Facebook</span>
+                      <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                    </a>
+                    <a
+                      href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between px-3.5 py-3 text-xs font-semibold text-[#0F172A] hover:text-[#1E3A8A]"
+                    >
+                      <span>WhatsApp</span>
+                      <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                    </a>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </section>
+  );
+}
