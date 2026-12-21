@@ -180,19 +180,6 @@ export default function App() {
 
   return (
     <div id="top" className="relative min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      {/* Barra superior (solo PC; en móvil abre directo en el banner) */}
-      <div className="relative z-40 hidden bg-[#0F172A] px-3.5 py-2 text-xs text-white md:block">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-semibold">
-            <Hammer className="h-3.5 w-3.5 text-[#FACC15]" />
-            <span>
-              Fabricación a medida en hierro estructural · Presupuestos sin cargo por WhatsApp
-            </span>
-          </div>
-          <span className="font-bold text-[#FACC15]">Envíos y colocación</span>
-        </div>
-      </div>
-
       {/* Header principal (solo PC) */}
       <header className="sticky top-0 z-40 hidden border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-md md:block">
         <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-6">

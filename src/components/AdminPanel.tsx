@@ -152,6 +152,7 @@ export function AdminPanel({
       description: '',
       likes: 1,
       image: '',
+      images: [],
     };
     setEditandoProducto({ index: null, draft: nuevo });
   };
@@ -681,6 +682,82 @@ export function AdminPanel({
                   placeholder="o pegá una URL"
                   className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[11px] outline-none"
                 />
+
+                {/* Galería de fotos extra */}
+                <div className="border-t border-[var(--border)] pt-2">
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-[var(--muted)]">
+                      Fotos extra ({editandoProducto.draft.images?.length ?? 0})
+                    </span>
+                    <label className="cursor-pointer text-[11px] font-extrabold text-[#FACC15] hover:underline">
+                      {uploadingKey === 'draft-extra' ? 'Subiendo...' : '+ Sumar foto'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          abrirRecortador(
+                            e.target.files?.[0],
+                            'draft-extra',
+                            960,
+                            1200,
+                            `${editandoProducto.draft.name || 'Producto'} (extra)`,
+                            (url) =>
+                              setEditandoProducto((prev) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      draft: {
+                                        ...prev.draft,
+                                        images: [...(prev.draft.images ?? []), url],
+                                      },
+                                    }
+                                  : null,
+                              ),
+                          );
+                          e.currentTarget.value = '';
+                        }}
+                      />
+                    </label>
+                  </div>
+
+                  {(editandoProducto.draft.images?.length ?? 0) > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {editandoProducto.draft.images?.map((extraUrl, i) => (
+                        <div
+                          key={extraUrl + i}
+                          className="relative h-12 w-10 overflow-hidden rounded-lg border border-[var(--border)]"
+                        >
+                          <img
+                            src={optimizarUrlCloudinary(extraUrl, 200)}
+                            alt={`Extra ${i + 1}`}
+                            className="h-full w-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditandoProducto((prev) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      draft: {
+                                        ...prev.draft,
+                                        images: (prev.draft.images ?? []).filter((_, j) => j !== i),
+                                      },
+                                    }
+                                  : null,
+                              )
+                            }
+                            aria-label="Quitar foto extra"
+                            className="absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-black/75 text-[9px] text-white"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Campos */}

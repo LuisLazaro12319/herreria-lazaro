@@ -21,17 +21,24 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 }) => {
   const [medidas, setMedidas] = useState('');
   const [added, setAdded] = useState(false);
+  const [fotoIdx, setFotoIdx] = useState(0);
 
   useEffect(() => {
     if (product) {
       setMedidas('');
       setAdded(false);
+      setFotoIdx(0);
     }
   }, [product]);
 
   if (!product) return null;
 
   const base = import.meta.env.BASE_URL;
+  const galeria = [
+    ...(product.image ? [product.image] : []),
+    ...(product.images ?? []).filter((u) => u && u !== product.image),
+  ];
+  const fotoActual = galeria[fotoIdx] ?? galeria[0];
 
   const handleConfirm = () => {
     onAdd(product, medidas.trim() || undefined);
@@ -54,34 +61,61 @@ export const ProductModal: React.FC<ProductModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="grid sm:grid-cols-12">
-          <div className="relative h-52 bg-[var(--card-alt)] sm:col-span-5 sm:h-auto sm:min-h-[320px]">
-            {product.image ? (
-              <img
-                src={
-                  product.image.startsWith('http')
-                    ? optimizarUrlCloudinary(product.image, 1200)
-                    : `${base}${product.image}`
-                }
-                alt={product.name}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <HerreriaPlaceholder category={product.category} title={product.name} />
-            )}
+          <div className="relative flex flex-col bg-[var(--card-alt)] sm:col-span-5">
+            <div className="relative h-56 flex-1 sm:min-h-[300px]">
+              {fotoActual ? (
+                <img
+                  src={
+                    fotoActual.startsWith('http')
+                      ? optimizarUrlCloudinary(fotoActual, 1200)
+                      : `${base}${fotoActual}`
+                  }
+                  alt={product.name}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <HerreriaPlaceholder category={product.category} title={product.name} />
+              )}
 
-            {product.badge && (
-              <span className="absolute top-3 left-3 rounded-lg bg-[#FACC15] px-2.5 py-1 text-[11px] font-extrabold text-[#0F172A] shadow-xs">
-                {product.badge}
-              </span>
+              {product.badge && (
+                <span className="absolute top-3 left-3 rounded-lg bg-[#FACC15] px-2.5 py-1 text-[11px] font-extrabold text-[#0F172A] shadow-xs">
+                  {product.badge}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Cerrar vista rápida"
+                className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white sm:hidden"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {galeria.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto border-t border-[var(--border)] bg-[var(--card)] p-2.5">
+                {galeria.map((url, idx) => (
+                  <button
+                    key={url + idx}
+                    type="button"
+                    onClick={() => setFotoIdx(idx)}
+                    className={`h-12 w-12 shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                      idx === fotoIdx ? 'border-[#FACC15]' : 'border-transparent opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={
+                        url.startsWith('http')
+                          ? optimizarUrlCloudinary(url, 200)
+                          : `${base}${url}`
+                      }
+                      alt={`${product.name} ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
             )}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Cerrar vista rápida"
-              className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white sm:hidden"
-            >
-              <X className="h-4 w-4" />
-            </button>
           </div>
 
           <div className="flex flex-col justify-between p-5 sm:col-span-7 sm:p-6">

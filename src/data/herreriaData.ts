@@ -15,6 +15,7 @@ export interface Product {
   badge?: string;
   badgeTone?: 'blue' | 'yellow' | 'dark';
   image?: string;
+  images?: string[];
   specLabel: string;
   description: string;
   likes: number;
