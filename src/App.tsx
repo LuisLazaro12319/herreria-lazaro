@@ -195,41 +195,25 @@ export default function App() {
 
       {/* Header principal (solo PC) */}
       <header className="sticky top-0 z-40 hidden border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-md md:block">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3">
-          <a href="#top" className="flex shrink-0 items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-[#FACC15]/50 bg-[#1E3A8A] shadow-xs">
-              <img
-                src={marca.logoUrl ? optimizarUrlCloudinary(marca.logoUrl, 200) : `${base}images/logo.jpg`}
-                alt={marca.nombre}
-                className="h-full w-full object-cover"
-              />
-            </div>
+        <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-6">
+          <a href="#top" className="shrink-0">
             <span className="text-xl font-extrabold tracking-tight text-[var(--text)] sm:text-2xl">
               {marca.nombre}
             </span>
           </a>
 
-          {/* Buscador desktop */}
-          <div className="relative max-w-sm flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar portón corredizo, levadizo, reja..."
-              className="w-full rounded-full border border-[var(--border)] bg-[var(--bg)] py-2 pr-8 pl-10 text-xs font-medium text-[var(--text)] outline-none transition focus:border-[#1E3A8A]"
+          {/* Logo circular grande centrado sobre la línea divisoria del nav */}
+          <a
+            href="#top"
+            aria-label={marca.nombre}
+            className="absolute left-1/2 -bottom-9 z-10 flex h-20 w-20 -translate-x-1/2 items-center justify-center overflow-hidden rounded-full border-2 border-[#FACC15] bg-[#1E3A8A] shadow-xl ring-4 ring-[var(--bg)] transition-transform hover:scale-105"
+          >
+            <img
+              src={marca.logoUrl ? optimizarUrlCloudinary(marca.logoUrl, 400) : `${base}images/logo.jpg`}
+              alt={marca.nombre}
+              className="h-full w-full object-cover"
             />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Limpiar búsqueda"
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--text)]"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
+          </a>
 
           <div className="flex shrink-0 items-center gap-2">
             <button
@@ -276,7 +260,7 @@ export default function App() {
       <HeroPerfilMovil dark={dark} onToggleDark={toggleDark} marca={marca} />
 
       {/* HERO PRINCIPAL (PC) */}
-      <section className="hidden px-6 pt-7 pb-10 md:block">
+      <section className="hidden px-6 pt-12 pb-10 md:block">
         <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#172554] text-white shadow-[0_24px_60px_-20px_rgba(30,58,138,0.45)]">
           <div className="grid items-center lg:grid-cols-12">
             <div className="p-8 lg:col-span-7 lg:p-11">
