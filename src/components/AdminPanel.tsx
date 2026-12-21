@@ -6,10 +6,12 @@ import {
   Image as ImageIcon,
   Lock,
   LogOut,
+  Pencil,
   Plus,
   Save,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import { CATEGORIES, type CategoryId, type Product } from '../data/herreriaData';
 import {
@@ -17,7 +19,11 @@ import {
   leerCatalogoAdmin,
   type CatalogoData,
 } from '../lib/catalogStore';
-import { cloudinaryConfigurado, optimizarUrlCloudinary, subirBlobACloudinary } from '../lib/cloudinary';
+import {
+  cloudinaryConfigurado,
+  optimizarUrlCloudinary,
+  subirBlobACloudinary,
+} from '../lib/cloudinary';
 import { auth, firebaseConfigurado } from '../lib/firebase';
 import { RecortadorFotoModal } from './RecortadorFotoModal';
 
@@ -51,6 +57,12 @@ export function AdminPanel({
   const [saveError, setSaveError] = useState('');
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [recortePendiente, setRecortePendiente] = useState<RecortePendiente | null>(null);
+
+  // Estado del formulario de producto (solo se abre al agregar o editar)
+  const [editandoProducto, setEditandoProducto] = useState<{
+    index: number | null; // null = nuevo producto
+    draft: Product;
+  } | null>(null);
 
   useEffect(() => {
     if (!firebaseConfigurado || !auth) return;
@@ -109,14 +121,15 @@ export function AdminPanel({
     }
   };
 
-  const handleSave = async () => {
-    if (!data) return;
+  const handleSave = async (datosAGuardar?: CatalogoData) => {
+    const payload = datosAGuardar ?? data;
+    if (!payload) return;
     setSaving(true);
     setSaveMsg('');
     setSaveError('');
     try {
-      await guardarCatalogoAdmin(data);
-      onSaved(data);
+      await guardarCatalogoAdmin(payload);
+      onSaved(payload);
       setSaveMsg('¡Cambios guardados y publicados!');
       setTimeout(() => setSaveMsg(''), 3500);
     } catch (err) {
@@ -126,42 +139,59 @@ export function AdminPanel({
     }
   };
 
-  const addProduct = () => {
-    if (!data) return;
+  const abrirNuevoProducto = () => {
     const nuevo: Product = {
-      id: `modelo-${Date.now()}`,
-      name: 'Nuevo modelo de portón o reja',
-      subtitle: 'Hierro estructural + terminación a medida',
+      id: `producto-${Date.now()}`,
+      name: '',
+      subtitle: '',
       category: 'corredizos',
       tags: ['todo', 'corredizos'],
-      badge: 'NUEVO',
+      badge: '',
       badgeTone: 'yellow',
       specLabel: 'A medida · Consultar',
-      description: 'Trabajo fabricado a medida en hierro reforzado con antióxido industrial.',
+      description: '',
       likes: 1,
       image: '',
     };
-    setData({ ...data, productos: [nuevo, ...data.productos] });
+    setEditandoProducto({ index: null, draft: nuevo });
   };
 
-  const updateProduct = (index: number, patch: Partial<Product>) => {
+  const abrirEditarProducto = (index: number) => {
     if (!data) return;
-    const next = [...data.productos];
-    const current = next[index];
-    const updated: Product = { ...current, ...patch };
-    if (patch.category) {
-      updated.tags = ['todo', patch.category];
+    setEditandoProducto({ index, draft: { ...data.productos[index] } });
+  };
+
+  const confirmarProducto = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!data || !editandoProducto) return;
+    const { index, draft } = editandoProducto;
+    const limpio: Product = {
+      ...draft,
+      name: draft.name.trim() || 'Producto sin nombre',
+      tags: ['todo', draft.category],
+    };
+
+    const nextProductos = [...data.productos];
+    if (index === null) {
+      nextProductos.unshift(limpio);
+    } else {
+      nextProductos[index] = limpio;
     }
-    next[index] = updated;
-    setData({ ...data, productos: next });
+
+    const nextData = { ...data, productos: nextProductos };
+    setData(nextData);
+    setEditandoProducto(null);
+    void handleSave(nextData);
   };
 
   const removeProduct = (index: number) => {
     if (!data) return;
-    setData({
+    const nextData = {
       ...data,
       productos: data.productos.filter((_, i) => i !== index),
-    });
+    };
+    setData(nextData);
+    void handleSave(nextData);
   };
 
   if (!authReady) {
@@ -255,7 +285,7 @@ export function AdminPanel({
             <button
               type="button"
               disabled={saving || !data}
-              onClick={handleSave}
+              onClick={() => handleSave()}
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E3A8A] px-4 py-2 text-xs font-extrabold text-[#FACC15] shadow disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
@@ -309,7 +339,7 @@ export function AdminPanel({
                 : 'border border-[var(--border)] bg-[var(--card)] text-[var(--muted)]'
             }`}
           >
-            Portones y Rejas ({data?.productos.length ?? 0})
+            Productos ({data?.productos.length ?? 0})
           </button>
           <button
             type="button"
@@ -505,168 +535,297 @@ export function AdminPanel({
           <div className="space-y-4">
             <button
               type="button"
-              onClick={addProduct}
+              onClick={abrirNuevoProducto}
               className="inline-flex items-center gap-2 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-xs font-extrabold text-[#FACC15] shadow"
             >
               <Plus className="h-4 w-4" />
-              Agregar nuevo estilo
+              Agregar nuevo producto
             </button>
 
-            <div className="space-y-4">
-              {data.productos.map((prod, idx) => (
-                <div
-                  key={prod.id}
-                  className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4"
-                >
-                  <div className="flex flex-col gap-4 sm:flex-row">
-                    {/* Preview foto + subir */}
-                    <div className="w-full shrink-0 space-y-2 sm:w-40">
-                      <div className="flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+            {/* LISTA COMPACTA DE PRODUCTOS */}
+            <div className="divide-y divide-[var(--border)] overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--card)]">
+              {data.productos.map((prod, idx) => {
+                const catNombre =
+                  CATEGORIES.find((c) => c.id === prod.category)?.label ?? prod.category;
+                return (
+                  <div
+                    key={prod.id}
+                    className="flex items-center justify-between gap-3 p-3 sm:px-4"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-14 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)]">
                         {prod.image ? (
                           <img
-                            src={optimizarUrlCloudinary(prod.image, 400)}
+                            src={optimizarUrlCloudinary(prod.image, 200)}
                             alt={prod.name}
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <ImageIcon className="h-8 w-8 text-[var(--muted)]" />
+                          <ImageIcon className="h-5 w-5 text-[var(--muted)]" />
                         )}
                       </div>
 
-                      <label className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#1E3A8A] py-2 text-xs font-bold text-[#FACC15]">
-                        <Upload className="h-3.5 w-3.5" />
-                        {uploadingKey === prod.id ? 'Subiendo...' : 'Subir foto'}
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => {
-                            abrirRecortador(
-                              e.target.files?.[0],
-                              prod.id,
-                              960,
-                              1200,
-                              prod.name,
-                              (url) => updateProduct(idx, { image: url }),
-                            );
-                            e.currentTarget.value = '';
-                          }}
-                        />
-                      </label>
-
-                      <input
-                        type="text"
-                        value={prod.image ?? ''}
-                        onChange={(e) => updateProduct(idx, { image: e.target.value })}
-                        placeholder="o pegá una URL"
-                        className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[11px] outline-none"
-                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-extrabold text-[var(--text)] sm:text-sm">
+                          {prod.name}
+                        </p>
+                        <p className="truncate text-[11px] text-[var(--muted)]">
+                          {catNombre} · {prod.specLabel}
+                        </p>
+                      </div>
                     </div>
 
-                    {/* Campos del estilo */}
-                    <div className="flex-1 space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="grid flex-1 gap-3 sm:grid-cols-2">
-                          <div>
-                            <label className="block text-[11px] font-bold text-[var(--muted)]">
-                              Nombre del estilo
-                            </label>
-                            <input
-                              type="text"
-                              value={prod.name}
-                              onChange={(e) => updateProduct(idx, { name: e.target.value })}
-                              className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs font-bold outline-none"
-                            />
-                          </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => abrirEditarProducto(idx)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs font-bold text-[var(--text)] hover:border-[#1E3A8A]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        <span className="hidden sm:inline">Editar</span>
+                      </button>
 
-                          <div>
-                            <label className="block text-[11px] font-bold text-[var(--muted)]">
-                              Categoría
-                            </label>
-                            <select
-                              value={prod.category}
-                              onChange={(e) =>
-                                updateProduct(idx, {
-                                  category: e.target.value as Exclude<CategoryId, 'todo'>,
-                                })
-                              }
-                              className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none"
-                            >
-                              {CATEGORIES.filter((c) => c.id !== 'todo').map((c) => (
-                                <option key={c.id} value={c.id}>
-                                  {c.label}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => removeProduct(idx)}
-                          aria-label="Eliminar estilo"
-                          className="rounded-xl p-2 text-[var(--muted)] hover:bg-red-500/10 hover:text-red-500"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-
-                      <div className="grid gap-3 sm:grid-cols-3">
-                        <div>
-                          <label className="block text-[11px] font-bold text-[var(--muted)]">
-                            Subtítulo corto
-                          </label>
-                          <input
-                            type="text"
-                            value={prod.subtitle}
-                            onChange={(e) => updateProduct(idx, { subtitle: e.target.value })}
-                            className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-bold text-[var(--muted)]">
-                            Etiqueta técnica
-                          </label>
-                          <input
-                            type="text"
-                            value={prod.specLabel}
-                            onChange={(e) => updateProduct(idx, { specLabel: e.target.value })}
-                            className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-bold text-[var(--muted)]">
-                            Badge (opcional)
-                          </label>
-                          <input
-                            type="text"
-                            value={prod.badge ?? ''}
-                            onChange={(e) => updateProduct(idx, { badge: e.target.value })}
-                            placeholder="Ej: MÁS PEDIDO"
-                            className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-bold text-[var(--muted)]">
-                          Descripción
-                        </label>
-                        <textarea
-                          rows={2}
-                          value={prod.description}
-                          onChange={(e) => updateProduct(idx, { description: e.target.value })}
-                          className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none"
-                        />
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeProduct(idx)}
+                        aria-label={`Eliminar ${prod.name}`}
+                        className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--muted)] hover:border-red-500 hover:text-red-500"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
       </div>
+
+      {/* MODAL AGREGAR / EDITAR PRODUCTO */}
+      {editandoProducto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={editandoProducto.index === null ? 'Agregar nuevo producto' : 'Editar producto'}
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 backdrop-blur-xs sm:items-center sm:p-4"
+          onClick={() => setEditandoProducto(null)}
+        >
+          <form
+            onSubmit={confirmarProducto}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-[var(--border)] bg-[var(--card)] p-5 text-[var(--text)] shadow-2xl sm:rounded-3xl"
+          >
+            <div className="mb-4 flex items-center justify-between border-b border-[var(--border)] pb-3">
+              <h2 className="text-base font-extrabold">
+                {editandoProducto.index === null ? 'Agregar nuevo producto' : 'Editar producto'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditandoProducto(null)}
+                aria-label="Cerrar"
+                className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg)] text-[var(--muted)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-4 sm:flex-row">
+              {/* Foto + Subir / URL */}
+              <div className="w-full shrink-0 space-y-2 sm:w-44">
+                <div className="flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+                  {editandoProducto.draft.image ? (
+                    <img
+                      src={optimizarUrlCloudinary(editandoProducto.draft.image, 400)}
+                      alt={editandoProducto.draft.name || 'Vista previa'}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <ImageIcon className="h-8 w-8 text-[var(--muted)]" />
+                  )}
+                </div>
+
+                <label className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#1E3A8A] py-2 text-xs font-bold text-[#FACC15]">
+                  <Upload className="h-3.5 w-3.5" />
+                  {uploadingKey === 'draft' ? 'Subiendo...' : 'Subir foto'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      abrirRecortador(
+                        e.target.files?.[0],
+                        'draft',
+                        960,
+                        1200,
+                        editandoProducto.draft.name || 'Nuevo producto',
+                        (url) =>
+                          setEditandoProducto((prev) =>
+                            prev ? { ...prev, draft: { ...prev.draft, image: url } } : null,
+                          ),
+                      );
+                      e.currentTarget.value = '';
+                    }}
+                  />
+                </label>
+
+                <input
+                  type="text"
+                  value={editandoProducto.draft.image ?? ''}
+                  onChange={(e) =>
+                    setEditandoProducto({
+                      ...editandoProducto,
+                      draft: { ...editandoProducto.draft, image: e.target.value },
+                    })
+                  }
+                  placeholder="o pegá una URL"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[11px] outline-none"
+                />
+              </div>
+
+              {/* Campos */}
+              <div className="flex-1 space-y-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-[11px] font-bold text-[var(--muted)]">
+                      Nombre del producto
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editandoProducto.draft.name}
+                      onChange={(e) =>
+                        setEditandoProducto({
+                          ...editandoProducto,
+                          draft: { ...editandoProducto.draft, name: e.target.value },
+                        })
+                      }
+                      placeholder="Ej: Portón Corredizo Moderno"
+                      className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs font-bold outline-none focus:border-[#1E3A8A]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-[var(--muted)]">
+                      Categoría
+                    </label>
+                    <select
+                      value={editandoProducto.draft.category}
+                      onChange={(e) =>
+                        setEditandoProducto({
+                          ...editandoProducto,
+                          draft: {
+                            ...editandoProducto.draft,
+                            category: e.target.value as Exclude<CategoryId, 'todo'>,
+                          },
+                        })
+                      }
+                      className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none focus:border-[#1E3A8A]"
+                    >
+                      {CATEGORIES.filter((c) => c.id !== 'todo').map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-[var(--muted)]">
+                      Subtítulo corto
+                    </label>
+                    <input
+                      type="text"
+                      value={editandoProducto.draft.subtitle}
+                      onChange={(e) =>
+                        setEditandoProducto({
+                          ...editandoProducto,
+                          draft: { ...editandoProducto.draft, subtitle: e.target.value },
+                        })
+                      }
+                      placeholder="Ej: Chapa 18 + guía"
+                      className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-[var(--muted)]">
+                      Etiqueta técnica
+                    </label>
+                    <input
+                      type="text"
+                      value={editandoProducto.draft.specLabel}
+                      onChange={(e) =>
+                        setEditandoProducto({
+                          ...editandoProducto,
+                          draft: { ...editandoProducto.draft, specLabel: e.target.value },
+                        })
+                      }
+                      placeholder="Ej: A medida · Apto motor"
+                      className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-[var(--muted)]">
+                      Badge (opcional)
+                    </label>
+                    <input
+                      type="text"
+                      value={editandoProducto.draft.badge ?? ''}
+                      onChange={(e) =>
+                        setEditandoProducto({
+                          ...editandoProducto,
+                          draft: { ...editandoProducto.draft, badge: e.target.value },
+                        })
+                      }
+                      placeholder="Ej: MÁS PEDIDO"
+                      className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-[var(--muted)]">
+                    Descripción
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={editandoProducto.draft.description}
+                    onChange={(e) =>
+                      setEditandoProducto({
+                        ...editandoProducto,
+                        draft: { ...editandoProducto.draft, description: e.target.value },
+                      })
+                    }
+                    placeholder="Detalles de material, terminación, etc."
+                    className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-5 flex gap-2.5 border-t border-[var(--border)] pt-4">
+              <button
+                type="button"
+                onClick={() => setEditandoProducto(null)}
+                className="flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2.5 text-xs font-bold"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1E3A8A] py-2.5 text-xs font-extrabold text-[#FACC15] shadow"
+              >
+                <Check className="h-4 w-4" />
+                {editandoProducto.index === null ? 'Guardar nuevo producto' : 'Guardar cambios'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       <RecortadorFotoModal
         file={recortePendiente?.file ?? null}
         targetWidth={recortePendiente?.targetWidth ?? 960}
