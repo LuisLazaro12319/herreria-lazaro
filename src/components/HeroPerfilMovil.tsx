@@ -5,9 +5,7 @@ import {
   Clock,
   ExternalLink,
   Info,
-  Moon,
   Share2,
-  Sun,
   X,
 } from 'lucide-react';
 import { type MarcaData } from '../lib/catalogStore';
@@ -26,12 +24,8 @@ const DIAS_HORARIO = [
 type SeccionAcordeon = 'horario' | 'descripcion' | 'redes' | null;
 
 export function HeroPerfilMovil({
-  dark,
-  onToggleDark,
   marca,
 }: {
-  dark: boolean;
-  onToggleDark: () => void;
   marca: MarcaData;
 }) {
   const [verMasAbierto, setVerMasAbierto] = useState(false);
@@ -90,7 +84,7 @@ export function HeroPerfilMovil({
         )}
         <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/40 to-transparent" />
 
-        {/* Botones flotantes arriba a la derecha (Compartir + Modo nocturno) */}
+        {/* Botón flotante arriba a la derecha (Compartir) */}
         <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
           <button
             type="button"
@@ -99,15 +93,6 @@ export function HeroPerfilMovil({
             className="flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#0F172A] shadow-md transition hover:scale-105"
           >
             <Share2 className="h-4 w-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleDark}
-            aria-label={dark ? 'Cambiar a modo claro' : 'Cambiar a modo nocturno'}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FACC15] text-[#0F172A] shadow-md transition hover:scale-105"
-          >
-            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
         </div>
 
@@ -152,13 +137,7 @@ export function HeroPerfilMovil({
           </p>
 
           <p className="text-xs text-[var(--text)]">
-            <span className="font-bold text-[#FACC15] sm:text-[#1E3A8A]">
-              {dark ? (
-                <span className="text-[#FACC15]">Abierto</span>
-              ) : (
-                <span className="text-[#1E3A8A]">Abierto</span>
-              )}
-            </span>
+            <span className="font-bold text-[#FACC15]">Abierto</span>
             <span className="mx-1.5 text-[var(--muted)]">·</span>
             <span>8:30 AM - 6:30 PM</span>
           </p>

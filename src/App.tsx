@@ -6,10 +6,8 @@ import {
   Heart,
   Home,
   LayoutGrid,
-  Moon,
   Search,
   ShieldCheck,
-  Sun,
   Truck,
   Wrench,
   X,
@@ -38,7 +36,6 @@ export default function App() {
       window.location.hash === '#admin'
     );
   });
-  const [dark, setDark] = useState(false);
   const [activeCat, setActiveCat] = useState<CategoryId>('todo');
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
@@ -59,31 +56,6 @@ export default function App() {
   useEffect(() => {
     leerCatalogo().then((data) => setCatalogo(data));
   }, []);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('herreria.tema');
-      if (saved === 'dark') {
-        setDark(true);
-        document.documentElement.setAttribute('data-theme', 'dark');
-      }
-    } catch {
-      // Sin acceso a localStorage.
-    }
-  }, []);
-
-  const toggleDark = () => {
-    setDark((prev) => {
-      const next = !prev;
-      document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
-      try {
-        localStorage.setItem('herreria.tema', next ? 'dark' : 'light');
-      } catch {
-        // Sin acceso a localStorage.
-      }
-      return next;
-    });
-  };
 
   useEffect(() => {
     const anyOverlay = bagOpen || Boolean(quickViewProduct) || mobileCatsOpen;
@@ -205,15 +177,6 @@ export default function App() {
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={toggleDark}
-              aria-label={dark ? 'Cambiar a modo claro' : 'Cambiar a modo nocturno'}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] transition hover:border-[#FACC15]"
-            >
-              {dark ? <Sun className="h-4 w-4 text-[#FACC15]" /> : <Moon className="h-4 w-4" />}
-            </button>
-
-            <button
-              type="button"
               onClick={() => {
                 setOnlyFavorites((v) => !v);
                 scrollToCatalog();
@@ -244,7 +207,7 @@ export default function App() {
       </header>
 
       {/* HERO PERFIL MÓVIL */}
-      <HeroPerfilMovil dark={dark} onToggleDark={toggleDark} marca={marca} />
+      <HeroPerfilMovil marca={marca} />
 
       {/* HERO PRINCIPAL (PC) */}
       <section className="hidden px-6 pt-12 pb-10 md:block">
@@ -379,9 +342,7 @@ export default function App() {
                     }}
                     className={`shrink-0 border-b-2 py-2.5 text-xs font-extrabold tracking-wider uppercase transition-colors ${
                       active
-                        ? dark
-                          ? 'border-[#FACC15] text-[#FACC15]'
-                          : 'border-[#1E3A8A] text-[#1E3A8A]'
+                        ? 'border-[#FACC15] text-[#FACC15]'
                         : 'border-transparent text-[var(--muted)] hover:text-[var(--text)]'
                     }`}
                   >
