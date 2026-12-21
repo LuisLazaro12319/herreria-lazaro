@@ -6,10 +6,8 @@ import {
   Heart,
   Home,
   LayoutGrid,
-  MessageCircle,
   Moon,
   Search,
-  Shield,
   ShieldCheck,
   Sun,
   Truck,
@@ -199,17 +197,16 @@ export default function App() {
       <header className="sticky top-0 z-40 hidden border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-md md:block">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3">
           <a href="#top" className="flex shrink-0 items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1E3A8A] shadow-xs">
-              <Shield className="h-5 w-5 text-[#FACC15]" />
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-[#FACC15]/50 bg-[#1E3A8A] shadow-xs">
+              <img
+                src={marca.logoUrl ? optimizarUrlCloudinary(marca.logoUrl, 200) : `${base}images/logo.jpg`}
+                alt={marca.nombre}
+                className="h-full w-full object-cover"
+              />
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl font-extrabold tracking-tight text-[var(--text)] sm:text-2xl">
-                {marca.nombre}
-              </span>
-              <span className="rounded-md bg-[#FEF9C3] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#854D0E] uppercase">
-                Portones &amp; Rejas
-              </span>
-            </div>
+            <span className="text-xl font-extrabold tracking-tight text-[var(--text)] sm:text-2xl">
+              {marca.nombre}
+            </span>
           </a>
 
           {/* Buscador desktop */}
@@ -304,15 +301,6 @@ export default function App() {
                 >
                   Elegir Estilo
                 </button>
-                <a
-                  href={`https://wa.me/${marca.whatsapp}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-white/20"
-                >
-                  <MessageCircle className="h-4 w-4 text-[#FACC15]" />
-                  Consultar por WhatsApp
-                </a>
               </div>
 
               <div className="mt-7 grid grid-cols-3 gap-4 border-t border-white/15 pt-5">
@@ -715,8 +703,12 @@ export default function App() {
       <footer className="border-t border-[var(--border)] bg-[var(--card)] pt-8 pb-24 md:pb-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-left">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1E3A8A] text-[#FACC15]">
-              <Shield className="h-4 w-4" />
+            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-[#FACC15]/40 bg-[#1E3A8A]">
+              <img
+                src={marca.logoUrl ? optimizarUrlCloudinary(marca.logoUrl, 200) : `${base}images/logo.jpg`}
+                alt={marca.nombre}
+                className="h-full w-full object-cover"
+              />
             </div>
             <div>
               <p className="text-sm font-extrabold text-[var(--text)]">{marca.nombre}</p>

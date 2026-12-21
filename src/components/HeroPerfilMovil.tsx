@@ -7,7 +7,6 @@ import {
   Info,
   Moon,
   Share2,
-  Shield,
   Sun,
   X,
 } from 'lucide-react';
@@ -38,6 +37,7 @@ export function HeroPerfilMovil({
   const [verMasAbierto, setVerMasAbierto] = useState(false);
   const [seccionAbierta, setSeccionAbierta] = useState<SeccionAcordeon>('redes');
   const [copiado, setCopiado] = useState(false);
+  const base = import.meta.env.BASE_URL;
 
   const toggleSeccion = (sec: Exclude<SeccionAcordeon, null>) => {
     setSeccionAbierta((actual) => (actual === sec ? null : sec));
@@ -134,15 +134,11 @@ export function HeroPerfilMovil({
         {/* Logo circular centrado justo en el punto medio de la línea de corte */}
         <div className="pointer-events-none -mt-12 mb-3 flex justify-center">
           <div className="pointer-events-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-[#FACC15] bg-[#1E3A8A] shadow-xl ring-4 ring-[var(--card)]">
-            {marca.logoUrl ? (
-              <img
-                src={optimizarUrlCloudinary(marca.logoUrl, 400)}
-                alt={marca.nombre}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <Shield className="h-10 w-10 text-[#FACC15]" />
-            )}
+            <img
+              src={marca.logoUrl ? optimizarUrlCloudinary(marca.logoUrl, 400) : `${base}images/logo.jpg`}
+              alt={marca.nombre}
+              className="h-full w-full object-cover"
+            />
           </div>
         </div>
 
