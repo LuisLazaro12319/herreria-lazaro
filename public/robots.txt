@@ -1,2 +1,3 @@
 User-agent: *
 Disallow: /admin
+Sitemap: https://herreria-lazaro.pages.dev/sitemap.xml
