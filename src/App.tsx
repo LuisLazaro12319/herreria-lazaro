@@ -179,7 +179,7 @@ export default function App() {
   }
 
   return (
-    <div id="top" className="relative min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div id="top" className="relative min-h-screen text-[var(--text)]">
       {/* Header principal (solo PC) */}
       <header className="sticky top-0 z-40 hidden border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-md md:block">
         <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-6">
@@ -290,8 +290,14 @@ export default function App() {
               </div>
             </div>
 
-            <div className="relative h-full min-h-[340px] lg:col-span-5">
-              <HerreriaPlaceholder category="corredizos" title="Herrería Lázaro" />
+            <div className="relative flex h-full min-h-[340px] items-center justify-center p-6 lg:col-span-5 lg:p-8">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-2 border-[#FACC15]/40 bg-[#0F172A] shadow-2xl">
+                <img
+                  src={`${base}images/hero-trabajo.jpg`}
+                  alt="Portón fabricado por Herrería Lázaro"
+                  className="h-full w-full object-cover"
+                />
+              </div>
             </div>
           </div>
         </div>
