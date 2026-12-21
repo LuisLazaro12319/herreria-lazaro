@@ -69,7 +69,7 @@ export function HeroPerfilMovil({
   };
 
   return (
-    <section className="bg-[var(--bg)] text-[var(--text)] md:hidden">
+    <section className="text-[var(--text)] md:hidden">
       {/* BANNER SUPERIOR AZUL Y AMARILLO */}
       <div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#0F172A]">
         {marca.bannerUrl ? (
