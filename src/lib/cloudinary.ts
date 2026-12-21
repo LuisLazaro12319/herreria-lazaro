@@ -56,20 +56,15 @@ async function comprimirImagenNavegador(
 }
 
 /**
- * Sube una imagen comprimida directo a Cloudinary usando Upload Preset Unsigned.
+ * Sube un Blob ya recortado/comprimido directo a Cloudinary usando Upload Preset Unsigned.
  */
-export async function subirACloudinary(
-  file: File,
-  maxWidth = 1000,
-  maxHeight = 1000,
-): Promise<string> {
+export async function subirBlobACloudinary(blob: Blob): Promise<string> {
   if (!cloudinaryConfigurado) {
     throw new Error(
       'Cloudinary no está configurado. Cargá VITE_CLOUDINARY_CLOUD_NAME y VITE_CLOUDINARY_UPLOAD_PRESET.',
     );
   }
 
-  const blob = await comprimirImagenNavegador(file, maxWidth, maxHeight);
   const form = new FormData();
   form.append('file', blob, 'imagen.jpg');
   form.append('upload_preset', UPLOAD_PRESET);
@@ -86,4 +81,16 @@ export async function subirACloudinary(
   }
 
   return data.secure_url as string;
+}
+
+/**
+ * Sube una imagen comprimida directo a Cloudinary usando Upload Preset Unsigned.
+ */
+export async function subirACloudinary(
+  file: File,
+  maxWidth = 1000,
+  maxHeight = 1000,
+): Promise<string> {
+  const blob = await comprimirImagenNavegador(file, maxWidth, maxHeight);
+  return subirBlobACloudinary(blob);
 }

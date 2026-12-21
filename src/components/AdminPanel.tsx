@@ -17,8 +17,19 @@ import {
   leerCatalogoAdmin,
   type CatalogoData,
 } from '../lib/catalogStore';
-import { cloudinaryConfigurado, optimizarUrlCloudinary, subirACloudinary } from '../lib/cloudinary';
+import { cloudinaryConfigurado, optimizarUrlCloudinary, subirBlobACloudinary } from '../lib/cloudinary';
 import { auth, firebaseConfigurado } from '../lib/firebase';
+import { RecortadorFotoModal } from './RecortadorFotoModal';
+
+type RecortePendiente = {
+  file: File;
+  key: string;
+  targetWidth: number;
+  targetHeight: number;
+  titulo: string;
+  circular?: boolean;
+  onUrl: (url: string) => void;
+};
 
 export function AdminPanel({
   onExit,
@@ -39,6 +50,7 @@ export function AdminPanel({
   const [saveMsg, setSaveMsg] = useState('');
   const [saveError, setSaveError] = useState('');
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+  const [recortePendiente, setRecortePendiente] = useState<RecortePendiente | null>(null);
 
   useEffect(() => {
     if (!firebaseConfigurado || !auth) return;
@@ -68,18 +80,27 @@ export function AdminPanel({
     }
   };
 
-  const handleUpload = async (
+  const abrirRecortador = (
     file: File | undefined,
     key: string,
-    maxW: number,
-    maxH: number,
+    targetWidth: number,
+    targetHeight: number,
+    titulo: string,
     onUrl: (url: string) => void,
+    circular = false,
   ) => {
     if (!file) return;
+    setRecortePendiente({ file, key, targetWidth, targetHeight, titulo, circular, onUrl });
+  };
+
+  const handleUploadBlob = async (blob: Blob) => {
+    if (!recortePendiente) return;
+    const { key, onUrl } = recortePendiente;
+    setRecortePendiente(null);
     setUploadingKey(key);
     setSaveError('');
     try {
-      const url = await subirACloudinary(file, maxW, maxH);
+      const url = await subirBlobACloudinary(blob);
       onUrl(url);
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Error al subir la foto.');
@@ -412,11 +433,17 @@ export function AdminPanel({
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={(e) =>
-                        handleUpload(e.target.files?.[0], 'banner', 1200, 675, (url) =>
-                          setData({ ...data, marca: { ...data.marca, bannerUrl: url } }),
-                        )
-                      }
+                      onChange={(e) => {
+                        abrirRecortador(
+                          e.target.files?.[0],
+                          'banner',
+                          1200,
+                          675,
+                          'Banner horizontal (16:9)',
+                          (url) => setData({ ...data, marca: { ...data.marca, bannerUrl: url } }),
+                        );
+                        e.currentTarget.value = '';
+                      }}
                     />
                   </label>
                   <span className="text-[11px] text-[var(--muted)]">
@@ -444,11 +471,18 @@ export function AdminPanel({
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={(e) =>
-                        handleUpload(e.target.files?.[0], 'logo', 400, 400, (url) =>
-                          setData({ ...data, marca: { ...data.marca, logoUrl: url } }),
-                        )
-                      }
+                      onChange={(e) => {
+                        abrirRecortador(
+                          e.target.files?.[0],
+                          'logo',
+                          400,
+                          400,
+                          'Logo circular',
+                          (url) => setData({ ...data, marca: { ...data.marca, logoUrl: url } }),
+                          true,
+                        );
+                        e.currentTarget.value = '';
+                      }}
                     />
                   </label>
                   <span className="text-[11px] text-[var(--muted)]">
@@ -506,11 +540,17 @@ export function AdminPanel({
                           type="file"
                           accept="image/*"
                           className="hidden"
-                          onChange={(e) =>
-                            handleUpload(e.target.files?.[0], prod.id, 960, 1200, (url) =>
-                              updateProduct(idx, { image: url }),
-                            )
-                          }
+                          onChange={(e) => {
+                            abrirRecortador(
+                              e.target.files?.[0],
+                              prod.id,
+                              960,
+                              1200,
+                              prod.name,
+                              (url) => updateProduct(idx, { image: url }),
+                            );
+                            e.currentTarget.value = '';
+                          }}
                         />
                       </label>
 
@@ -627,6 +667,15 @@ export function AdminPanel({
           </div>
         )}
       </div>
+      <RecortadorFotoModal
+        file={recortePendiente?.file ?? null}
+        targetWidth={recortePendiente?.targetWidth ?? 960}
+        targetHeight={recortePendiente?.targetHeight ?? 1200}
+        titulo={recortePendiente?.titulo ?? ''}
+        circular={recortePendiente?.circular}
+        onCancel={() => setRecortePendiente(null)}
+        onConfirm={handleUploadBlob}
+      />
     </div>
   );
 }
