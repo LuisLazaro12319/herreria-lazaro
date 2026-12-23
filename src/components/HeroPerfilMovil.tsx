@@ -64,14 +64,14 @@ export function HeroPerfilMovil({
 
   return (
     <section className="text-[var(--text)] md:hidden">
-      {/* BANNER SUPERIOR CON FOTO COMPLETA DE INICIO */}
+      {/* BANNER SUPERIOR CON FOTO DE INICIO (proporción 16:9 como Todobaratook móvil) */}
       <div className="relative w-full overflow-hidden bg-[#0F172A]">
         <img
           src={marca.bannerUrl ? optimizarUrlCloudinary(marca.bannerUrl, 1200) : `${base}images/hero-trabajo.jpg`}
           alt={`Portones y rejas ${marca.nombre}`}
-          className="block h-auto w-full pb-4"
+          className="block aspect-video w-full object-cover object-center"
         />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/45 to-transparent" />
 
         {/* Botón flotante arriba a la derecha (Compartir) */}
         <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
