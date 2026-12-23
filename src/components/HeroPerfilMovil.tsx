@@ -64,25 +64,14 @@ export function HeroPerfilMovil({
 
   return (
     <section className="text-[var(--text)] md:hidden">
-      {/* BANNER SUPERIOR AZUL Y AMARILLO */}
-      <div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#0F172A]">
-        {marca.bannerUrl ? (
-          <img
-            src={optimizarUrlCloudinary(marca.bannerUrl, 1200)}
-            alt={`Banner ${marca.nombre}`}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div
-            className="absolute inset-0 opacity-25"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 30% 40%, rgba(250, 204, 21, 0.35), transparent 60%), linear-gradient(to right, rgba(250, 204, 21, 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(250, 204, 21, 0.14) 1px, transparent 1px)',
-              backgroundSize: '100% 100%, 28px 28px, 28px 28px',
-            }}
-          />
-        )}
-        <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/40 to-transparent" />
+      {/* BANNER SUPERIOR CON FOTO COMPLETA DE INICIO */}
+      <div className="relative w-full overflow-hidden bg-[#0F172A]">
+        <img
+          src={marca.bannerUrl ? optimizarUrlCloudinary(marca.bannerUrl, 1200) : `${base}images/hero-trabajo.jpg`}
+          alt={`Portones y rejas ${marca.nombre}`}
+          className="block h-auto w-full pb-4"
+        />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent" />
 
         {/* Botón flotante arriba a la derecha (Compartir) */}
         <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
